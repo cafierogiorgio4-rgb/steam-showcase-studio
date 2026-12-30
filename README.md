@@ -1,0 +1,47 @@
+# Showcase Studio
+
+Drop in an image, see how it would look on a Steam profile, and download pieces cut to fit your showcases. It runs entirely in the browser: no install, no account, and your images never leave your computer.
+
+![Showcase Studio with a neon city artwork previewed on a Steam profile](docs/screenshot.png)
+
+## Features
+
+- **Instant preview.** Your image is framed for the showcase and shown on a simplified Steam profile.
+- **Six ready-made ideas.** Natural, Cinema, Five panels, Neon, Black & white and Dream, all rendered with your own image.
+- **Background matching.** Cut pieces out of the Steam background you already use so they line up with it.
+- **Built-in artwork.** No image? Generate mountains, nebulas, synthwave, auroras, waves or city skylines in any colors.
+- **Finishing touches.** Zoom, flip, text, borders, blur, vignette and grain.
+- **Ready to upload.** Export the pieces, the full image (1920 × 1200) and a matching avatar (184 × 184) as PNG.
+
+## Getting started
+
+1. Download this repository and open `index.html` in a recent version of Chrome, Edge or Firefox.
+2. Drop an image on the page, choose one, or paste it with Ctrl+V.
+3. Pick an idea and adjust it if you like. Drag the preview to reposition the image.
+4. Select **Download pieces**. Several pieces arrive together in a ZIP file.
+5. Upload them to Steam as artwork, then select them in a showcase from **Edit Profile**.
+
+## Showcase sizes
+
+| Type | Exported files |
+| --- | --- |
+| Artwork | 506 px center piece and 100 px side piece |
+| Featured artwork | One 630 px piece |
+| Workshop | Five 150 px pieces |
+
+## Good to know
+
+- **Steam does not accept custom profile backgrounds.** Only backgrounds obtained on Steam can be used. For a seamless look, load the original image of your background and tick **This is my Steam background**.
+- Profile showcases unlock at Steam level 10.
+- Workshop showcases display Workshop items, so those pieces cannot be uploaded as regular artwork.
+- The preview is an approximation. If the pieces do not line up on your profile, use **Fine alignment**.
+- Steam may shrink or reject very tall images. If that happens, lower the height.
+- Animated images are imported as a single still frame.
+
+## Development
+
+Plain HTML, CSS and JavaScript, with no dependencies or build step. Everything lives in `index.html`, `style.css` and `app.js`.
+
+---
+
+Independent project, not affiliated with or endorsed by Valve. Steam is a trademark of Valve Corporation.
