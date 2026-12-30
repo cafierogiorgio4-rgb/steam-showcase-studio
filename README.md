@@ -2,6 +2,8 @@
 
 Drop in an image, see how it would look on a Steam profile, and download pieces cut to fit your showcases. It runs entirely in the browser: no install, no account, and your images never leave your computer.
 
+**[Open Showcase Studio](https://cafierogiorgio4-rgb.github.io/steam-showcase-studio/)**
+
 ![Showcase Studio with a neon city artwork previewed on a Steam profile](docs/screenshot.png)
 
 ## Features
@@ -15,7 +17,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 ## Getting started
 
-1. Download this repository and open `index.html` in a recent version of Chrome, Edge or Firefox.
+1. Open the [online version](https://cafierogiorgio4-rgb.github.io/steam-showcase-studio/) in a recent version of Chrome, Edge or Firefox. To use it offline, download this repository and open `index.html`.
 2. Drop an image on the page, choose one, or paste it with Ctrl+V.
 3. Pick an idea and adjust it if you like. Drag the preview to reposition the image.
 4. Select **Download pieces**. Several pieces arrive together in a ZIP file.
