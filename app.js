@@ -462,34 +462,81 @@ function avatarCanvas() {
   return c;
 }
 
+// Without a Steam background the page around the profile is empty, so the
+// preview closes in on the profile column. Returns the left edge of the crop.
+function frameStage() {
+  const close = state.view === 'profile' && !$('hasBg').checked;
+  const x = close ? 440 : 0, w = close ? 1040 : W, stage = $('stage');
+  if (stage.width !== w) stage.width = w;
+  stage.getContext('2d').setTransform(1, 0, 0, 1, -x, 0);
+  return x;
+}
+
+const UI_FONT = '"Motiva Sans", "Segoe UI", Arial, sans-serif';
+const TITLES = { artwork: 'Artwork Showcase', featured: 'Featured Artwork Showcase', workshop: 'Workshop Showcase' };
+
 function drawStage() {
-  const ctx = $('stage').getContext('2d');
+  const left = frameStage(), ctx = $('stage').getContext('2d');
   // Effects only touch the pieces: a real Steam background stays as it is.
   ctx.drawImage(state.view === 'art' ? final : art, 0, 0);
-  if (state.view === 'art') return;
+  if (state.view === 'art') return left;
 
-  const all = pieces(), first = all[0];
-  if (!$('hasBg').checked) {
-    ctx.fillStyle = '#1b2028';
+  const all = pieces(), first = all[0], onBg = $('hasBg').checked;
+  const write = (text, x, y, size, color, weight = 400) => {
+    ctx.font = `${weight} ${size}px ${UI_FONT}`;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  };
+  if (!onBg) {
+    ctx.fillStyle = '#1b2838';
     ctx.fillRect(0, 0, W, H);
   }
   // Simplified profile column.
-  ctx.fillStyle = 'rgba(8,10,14,.55)';
+  const column = ctx.createLinearGradient(0, 0, 0, H);
+  column.addColorStop(0, onBg ? 'rgba(12,20,30,.6)' : '#23425b');
+  column.addColorStop(0.45, onBg ? 'rgba(12,20,30,.6)' : '#172433');
+  column.addColorStop(1, onBg ? 'rgba(12,20,30,.6)' : '#121b27');
+  ctx.fillStyle = column;
   ctx.fillRect(480, 0, 960, H);
-  ctx.drawImage(avatarCanvas(), 504, 24, 164, 164);
-  ctx.fillStyle = '#f2f2f2';
-  ctx.font = '30px "Segoe UI", sans-serif';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText($('text').value.trim() || 'Your nickname', 692, 60);
+
+  ctx.fillStyle = '#53a4c4';
+  ctx.fillRect(501, 21, 170, 170);
+  ctx.drawImage(avatarCanvas(), 504, 24, 164, 164);
+  write($('text').value.trim() || 'Your nickname', 692, 56, 30, '#ffffff');
   ctx.fillStyle = 'rgba(255,255,255,.14)';
-  [[692, 86, 330], [692, 108, 250], [1160, 44, 240], [1160, 74, 170]].forEach(([x, y, w]) => ctx.fillRect(x, y, w, 9));
-  for (let i = 0; i < 9; i++) ctx.fillRect(1160, 270 + i * 46, 150 + (i * 53) % 90, 11);
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  [[692, 86, 330], [692, 108, 250]].forEach(([x, y, w]) => ctx.fillRect(x, y, w, 9));
+
+  // Level 10 is where showcases unlock.
+  write('Level', 1160, 56, 28, '#ffffff', 300);
+  ctx.strokeStyle = '#c9434f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(1262, 46, 19, 0, 7);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  write('10', 1262, 53, 19, '#ffffff');
+  ctx.fillStyle = 'rgba(103,193,245,.18)';
+  ctx.fillRect(1160, 88, 128, 34);
+  write('Edit Profile', 1224, 111, 16, '#a9dcfa');
+  ctx.textAlign = 'left';
+
+  write('Currently Online', 1160, 244, 24, '#57cbde', 300);
+  ['Badges', 'Games', 'Inventory', 'Screenshots', 'Artwork', 'Groups', 'Friends'].forEach((label, i) => {
+    write(label, 1160, 300 + i * 46, 18, '#dfe8ef');
+  });
+
+  ctx.fillStyle = 'rgba(0,0,0,.32)';
   ctx.fillRect(first.x - 8, first.y - 42, 652, first.h + 54);
-  ctx.fillStyle = '#dcdcdc';
-  ctx.font = '18px "Segoe UI", sans-serif';
-  ctx.fillText('Your showcase', first.x + 4, first.y - 15);
+  const head = ctx.createLinearGradient(first.x - 8, 0, first.x + 644, 0);
+  head.addColorStop(0, 'rgba(102,192,244,.26)');
+  head.addColorStop(1, 'rgba(102,192,244,.05)');
+  ctx.fillStyle = head;
+  ctx.fillRect(first.x - 8, first.y - 42, 652, 34);
+  write(TITLES[$('layout').value], first.x + 4, first.y - 19, 18, '#ffffff');
   all.forEach(p => drawPiece(ctx, p, p.x, p.y, 1, all));
+  return left;
 }
 
 /* ---------- Ready-made ideas ---------- */
@@ -521,10 +568,10 @@ function renderIdeas() {
     setControls(set);
     if (state.image) renderArt();
     renderFinal();
-    drawStage();
+    const left = drawStage();
     const ctx = $('ideas').children[i].firstChild.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage($('stage'), 384, 200, 840, 840, 0, 0, 260, 260);
+    ctx.drawImage($('stage'), 474 - left, 206, 676, 869, 0, 0, 224, 288);
     Object.assign(state, { panX, panY });
   });
   setControls(before);
@@ -575,15 +622,20 @@ function update(from = 'stage') {
 const UNITS = { zoom: '×', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%' };
 
 function syncUi() {
-  $('empty').hidden = state.started;
-  $('stage').hidden = $('ideas').hidden = !state.started;
-  document.querySelector('.views').hidden = !state.started;
-  document.querySelectorAll('.panel section').forEach((s, i) => { if (i > 1) s.hidden = !state.started; });
+  document.body.classList.toggle('editing', state.started);
+  $('empty').hidden = $('source').hidden = state.started;
+  $('editor').hidden = $('downloads').hidden = !state.started;
   [...$('ideas').children].forEach((b, i) => b.setAttribute('aria-pressed', state.idea === i));
   $('bgRow').hidden = !state.image;
   document.querySelectorAll('.panel input[type=range]').forEach(i => {
     i.closest('label').querySelector('output').textContent = i.value + (UNITS[i.id] || ' px');
+    i.style.setProperty('--fill', `${(i.value - i.min) / (i.max - i.min) * 100}%`);
   });
+  document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === $('layout').value));
+  const all = pieces(), size = p => `${p.out} × ${Math.round(p.h * p.out / p.w)} px`;
+  $('sizes').textContent = all.length === 1 ? `You get one piece, ${size(all[0])}.`
+    : all.length === 2 ? `You get two pieces, ${size(all[0])} and ${size(all[1])}.`
+    : `You get five pieces, ${size(all[0])} each.`;
   document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', state.started && !state.image && b.dataset.style === state.style));
   document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', PALETTES[b.dataset.palette][1].join() === state.colors.join()));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
@@ -592,9 +644,9 @@ function syncUi() {
   $('colorSection').hidden = $('shuffle').hidden = !state.started || !!state.image;
   $('stage').classList.toggle('draggable', !!state.image);
   $('hint').textContent = !state.started ? ''
-    : !state.image ? 'Pick an idea below or adjust the controls.'
+    : !state.image ? 'Pick an idea or adjust the controls.'
     : $('hasBg').checked ? 'To line up with your background, use the original Steam file and keep zoom at 1×.'
-    : 'Pick an idea below. Drag the preview to reposition the image.';
+    : 'Drag the preview to reposition the image.';
 }
 
 /* ---------- Export ---------- */
@@ -658,12 +710,20 @@ function pieceCanvas(p, all) {
   return c;
 }
 
+let sayTimer;
+function say(message) {
+  clearTimeout(sayTimer);
+  $('status').textContent = message;
+  if (message) sayTimer = setTimeout(() => { $('status').textContent = ''; }, 7000);
+}
+
 async function report(job, done) {
+  $('more').open = false;
   try {
     await job();
-    $('status').textContent = done;
+    say(done);
   } catch (e) {
-    $('status').textContent = `Download failed. ${e.message}`;
+    say(`Download failed. ${e.message}`);
   }
 }
 
@@ -683,38 +743,98 @@ $('saveAvatar').onclick = () => report(() => save(avatarCanvas(), 'avatar'), 'Do
 
 /* ---------- Controls ---------- */
 
-for (const [key, [label]] of Object.entries(STYLES)) {
-  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
-  b.dataset.style = key;
-  b.onclick = () => {
-    state.image = null;
-    $('file').value = '';
-    $('hasBg').checked = false;
-    state.started = true;
-    state.style = key;
-    update('art');
-    refreshIdeas();
-  };
-  $('styles').append(b);
+const caption = text => Object.assign(document.createElement('span'), { textContent: text });
+
+// The palette each scene is pictured with.
+const SCENE_PALETTE = { mountains: 0, nebula: 4, synthwave: 0, aurora: 1, waves: 3, city: 2 };
+const scenes = {};
+
+function openScene(key) {
+  state.image = null;
+  $('file').value = '';
+  $('hasBg').checked = false;
+  state.started = true;
+  state.style = key;
+  // A scene opens in the colors of its picture, unless the user chose their own.
+  if (!state.ownColors) state.colors = [...PALETTES[SCENE_PALETTE[key]][1]];
+  update('art');
+  refreshIdeas();
 }
+
+for (const [key, [label]] of Object.entries(STYLES)) {
+  for (const place of ['scenes', 'styles']) {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.append(makeCanvas(320, 200), caption(label));
+    b.onclick = () => openScene(key);
+    if (place === 'styles') b.dataset.style = key;
+    else b.onpointerenter = b.onfocus = () => showCut(key);
+    $(place).append(b);
+  }
+}
+
+// First screen: the scene under the pointer, cut into five pieces.
+let cutScene = 'synthwave', cutTimers = [];
+function paintCut(i) {
+  const scene = scenes[cutScene], box = $('cut'), c = box.children[i];
+  if (!scene || !box.clientWidth) return;
+  const bw = box.clientWidth, bh = box.clientHeight, dpr = Math.min(2, devicePixelRatio);
+  const k = Math.max(bw / scene.width, bh / scene.height);
+  const sx = (scene.width - bw / k) * 0.3, sy = (scene.height - bh / k) * 0.6;
+  c.width = Math.round(c.clientWidth * dpr);
+  c.height = Math.round(c.clientHeight * dpr);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(scene, sx + c.offsetLeft / k, sy, c.clientWidth / k, bh / k, 0, 0, c.width, c.height);
+}
+function showCut(key) {
+  if (key === cutScene || !scenes[key]) return;
+  cutScene = key;
+  cutTimers.forEach(clearTimeout);
+  const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 45;
+  cutTimers = [0, 1, 2, 3, 4].map(i => setTimeout(paintCut, i * step, i));
+}
+new ResizeObserver(() => [0, 1, 2, 3, 4].forEach(paintCut)).observe($('cut'));
+
+// Draws one scene at a time so the page stays responsive.
+(async () => {
+  const keys = Object.keys(STYLES), full = makeCanvas(W, H), ctx = full.getContext('2d');
+  for (const key of [cutScene, ...keys.filter(k => k !== cutScene)]) {
+    await new Promise(done => setTimeout(done, 20));
+    const rand = rng(7);
+    ctx.clearRect(0, 0, W, H);
+    STYLES[key][1](ctx, PALETTES[SCENE_PALETTE[key]][1].map(hex), rand, makeNoise(rand));
+    const scene = scenes[key] = makeCanvas(1440, 900);
+    scene.getContext('2d').drawImage(full, 0, 0, 1440, 900);
+    for (const place of ['scenes', 'styles']) {
+      const thumb = $(place).children[keys.indexOf(key)].firstChild.getContext('2d');
+      thumb.imageSmoothingQuality = 'high';
+      thumb.drawImage(scene, 0, 0, 320, 200);
+    }
+    if (key === cutScene) {
+      [0, 1, 2, 3, 4].forEach(paintCut);
+      $('cut').classList.add('ready');
+    }
+  }
+})();
+
 PALETTES.forEach(([name, cols], i) => {
   const b = Object.assign(document.createElement('button'), { type: 'button', title: name });
   b.setAttribute('aria-label', `${name} palette`);
   b.dataset.palette = i;
   b.style.background = `linear-gradient(90deg, ${cols.map((c, k) => `${c} ${k * 20}% ${k * 20 + 20}%`).join(',')})`;
-  b.onclick = () => { state.colors = [...cols]; update('art'); refreshIdeas(); };
+  b.onclick = () => { state.colors = [...cols]; state.ownColors = true; update('art'); refreshIdeas(); };
   $('palettes').append(b);
 });
 state.colors.forEach((_, i) => {
   const input = Object.assign(document.createElement('input'), { type: 'color' });
   input.setAttribute('aria-label', `Color ${i + 1} of 5, dark to light`);
-  input.oninput = () => { state.colors[i] = input.value; update('art'); refreshIdeas(); };
+  input.oninput = () => { state.colors[i] = input.value; state.ownColors = true; update('art'); refreshIdeas(); };
   $('colors').append(input);
 });
 
 IDEAS.forEach(([name, set], i) => {
   const b = Object.assign(document.createElement('button'), { type: 'button' });
-  b.append(makeCanvas(260, 260), name);
+  b.append(makeCanvas(224, 288), caption(name));
   b.onclick = () => { setControls(set); state.idea = i; update('art'); };
   $('ideas').append(b);
 });
@@ -722,14 +842,48 @@ IDEAS.forEach(([name, set], i) => {
 document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { state.view = b.dataset.view; update(); }; });
 $('shuffle').onclick = () => { state.seed = Math.floor(Math.random() * 1e9); update('art'); refreshIdeas(); };
 // With an uploaded image, changing the showcase also changes the framing.
-['layout', 'height', 'border', 'offX', 'offY', 'gap'].forEach(id => $(id).addEventListener('input', () => { state.idea = null; update('art'); }));
+['height', 'border', 'offX', 'offY', 'gap'].forEach(id => $(id).addEventListener('input', () => { state.idea = null; update('art'); }));
 ['text', 'font', 'textY'].forEach(id => $(id).addEventListener('input', () => { update(); refreshIdeas(); }));
 $('hasBg').addEventListener('input', () => {
   state.panX = state.panY = 0;
   update('art');
   refreshIdeas();
 });
-$('layout').addEventListener('change', () => { $('gap').value = $('layout').value === 'workshop' ? 4 : 8; update('art'); });
+document.querySelectorAll('[data-layout]').forEach(b => {
+  b.onclick = () => {
+    $('layout').value = b.dataset.layout;
+    $('gap').value = b.dataset.layout === 'workshop' ? 4 : 8;
+    state.idea = null;
+    update('art');
+  };
+});
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(tab) {
+  tabs.forEach(t => {
+    t.setAttribute('aria-selected', t === tab);
+    t.tabIndex = t === tab ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = t !== tab;
+  });
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => openTab(tab);
+  tab.onkeydown = e => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    openTab(next);
+    next.focus();
+  };
+});
+
+addEventListener('click', e => { if (!$('more').contains(e.target)) $('more').open = false; });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !$('more').open) return;
+  $('more').open = false;
+  $('more').querySelector('summary').focus();
+});
 ['bright', 'sat', 'blur', 'vig', 'grain'].forEach(id => $(id).addEventListener('input', () => { state.idea = null; update('final'); }));
 $('zoom').addEventListener('input', () => { state.zoom = num('zoom'); update('art'); refreshIdeas(); });
 
@@ -776,14 +930,14 @@ async function loadImage(file) {
     setControls(IDEAS[0][1]);
     // 1920 × 1200 is the classic Steam background size; the user can untick it.
     $('hasBg').checked = state.image.width === 1920 && state.image.height === 1200;
-    $('status').textContent = '';
+    say('');
     update('art');
     refreshIdeas();
   } catch {
-    $('status').textContent = 'This file could not be opened. Try a JPG, PNG or WebP image.';
+    say('This file could not be opened. Try a JPG, PNG or WebP image.');
   }
 }
-$('choose').onclick = () => $('file').click();
+$('choose').onclick = $('chooseHome').onclick = () => $('file').click();
 $('file').onchange = e => loadImage(e.target.files[0]);
 addEventListener('paste', e => {
   const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
@@ -805,7 +959,7 @@ $('stage').addEventListener('pointerdown', e => {
 });
 $('stage').addEventListener('pointermove', e => {
   if (!drag) return;
-  const k = W / $('stage').clientWidth;
+  const k = $('stage').width / $('stage').clientWidth;
   state.panX += (e.clientX - drag[0]) * k;
   state.panY += (e.clientY - drag[1]) * k;
   drag = [e.clientX, e.clientY];

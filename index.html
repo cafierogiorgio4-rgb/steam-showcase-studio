@@ -5,105 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Showcase Studio: artwork for your Steam profile</title>
 <meta name="description" content="Drop in an image, preview it on a Steam profile and download pieces cut to fit your showcases.">
-<meta name="theme-color" content="#191a1c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f0c65a' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#171a21">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2366c0f4' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="stage">
-  <header class="bar">
-    <h1>Showcase Studio</h1>
-    <div class="views" role="group" aria-label="View">
-      <button type="button" data-view="profile" aria-pressed="true">On profile</button>
-      <button type="button" data-view="art" aria-pressed="false">Full image</button>
+<header class="topbar">
+  <h1 class="brand">
+    <svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M0 0h19v26H0zM22 0h4v26h-4z"/></svg>
+    <span>Showcase Studio</span>
+  </h1>
+  <a id="source" class="source" href="https://github.com/cafierogiorgio4-rgb/steam-showcase-studio">Source code</a>
+  <div id="downloads" class="downloads" hidden>
+    <button type="button" id="savePieces" class="go">Download pieces</button>
+    <details id="more" class="more">
+      <summary aria-label="More downloads"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="menu">
+        <button type="button" id="saveArt">Full image <span>1920 × 1200</span></button>
+        <button type="button" id="saveAvatar">Avatar <span>184 × 184</span></button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<input type="file" id="file" class="offscreen" accept="image/*" tabindex="-1" aria-hidden="true">
+
+<main id="empty" class="home">
+  <section class="capsule">
+    <div id="cut" class="cut" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+    <div class="pitch">
+      <h2>Cut your art to fit your Steam profile</h2>
+      <p>Open an image, see it on a profile, then download pieces sized for your showcases.</p>
+      <div class="start">
+        <button type="button" id="chooseHome" class="go big">Choose image</button>
+        <p>Or drop it anywhere on this page, or paste it with Ctrl+V.</p>
+      </div>
     </div>
-  </header>
-  <label for="file" id="empty" class="empty">
-    <strong>Drop your image here</strong>
-    <span>or click to choose one, or paste it with Ctrl+V</span>
-  </label>
-  <canvas id="stage" width="1920" height="1200" role="img" aria-label="Artwork preview"></canvas>
-  <p id="hint" class="hint"></p>
-  <div id="ideas" class="ideas" role="group" aria-label="Ready-made ideas"></div>
-  <p id="status" class="hint" role="status"></p>
+  </section>
+  <section class="shelf">
+    <h2>No image? Start from a scene</h2>
+    <div id="scenes" class="scenes"></div>
+  </section>
+  <p class="legal">Your images never leave your computer. Independent project, not affiliated with Valve.</p>
 </main>
 
-<aside class="panel" aria-label="Controls">
-  <section>
-    <h2>Your image</h2>
-    <input type="file" id="file" class="offscreen" accept="image/*" tabindex="-1" aria-hidden="true">
-    <button type="button" id="choose" class="wide">Choose image</button>
-    <label class="check" id="bgRow"><input type="checkbox" id="hasBg"> This is my Steam background: line the pieces up with it</label>
-    <label id="zoomRow" hidden>Zoom <output></output>
-      <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
-    </label>
-    <button type="button" id="flip" class="wide" hidden>Flip horizontally</button>
-  </section>
+<main id="editor" class="editor" hidden>
+  <div id="ideas" class="ideas" role="group" aria-label="Ready-made ideas"></div>
 
-  <section>
-    <h2>No image? Generate one</h2>
-    <div id="styles" class="styles"></div>
-    <button type="button" id="shuffle" class="wide">New variation</button>
-  </section>
-
-  <section id="colorSection">
-    <h2>Colors</h2>
-    <div id="palettes" class="palettes"></div>
-    <div id="colors" class="colors"></div>
-  </section>
-
-  <section>
-    <h2>Showcase</h2>
-    <label>Type
-      <select id="layout">
-        <option value="artwork">Artwork (506 + 100 px)</option>
-        <option value="featured">Featured artwork (630 px)</option>
-        <option value="workshop">Workshop (5 × 150 px)</option>
-      </select>
-    </label>
-    <label>Height <output></output><input type="range" id="height" min="200" max="900" step="10" value="700"></label>
-    <label class="check"><input type="checkbox" id="border"> Colored border on each piece</label>
-    <details>
-      <summary>Fine alignment</summary>
-      <label>Horizontal <output></output><input type="range" id="offX" min="440" max="560" value="494"></label>
-      <label>Vertical <output></output><input type="range" id="offY" min="200" max="600" value="256"></label>
-      <label>Gap between pieces <output></output><input type="range" id="gap" min="0" max="30" value="8"></label>
-    </details>
-  </section>
-
-  <section>
-    <h2>Text</h2>
-    <label>Text <input type="text" id="text" maxlength="24" placeholder="Your nickname"></label>
-    <label>Font
-      <select id="font">
-        <option value="700 #px Bahnschrift, 'Arial Narrow', sans-serif">Technical</option>
-        <option value="400 #px Impact, 'Arial Black', sans-serif">Heavy</option>
-        <option value="italic 400 #px Georgia, serif">Elegant</option>
-        <option value="400 #px 'Segoe Script', 'Brush Script MT', cursive">Handwritten</option>
-      </select>
-    </label>
-    <label>Position <output></output><input type="range" id="textY" min="10" max="95" value="86"></label>
-  </section>
-
-  <section>
-    <h2>Effects</h2>
-    <label>Brightness <output></output><input type="range" id="bright" min="40" max="160" value="100"></label>
-    <label>Saturation <output></output><input type="range" id="sat" min="0" max="200" value="100"></label>
-    <label>Blur <output></output><input type="range" id="blur" min="0" max="20" value="0"></label>
-    <label>Vignette <output></output><input type="range" id="vig" min="0" max="100" value="25"></label>
-    <label>Grain <output></output><input type="range" id="grain" min="0" max="100" value="12"></label>
-    <button type="button" id="reset" class="wide">Reset effects</button>
-  </section>
-
-  <section class="export">
-    <button type="button" id="savePieces" class="wide primary">Download pieces</button>
-    <div class="pair">
-      <button type="button" id="saveArt">Download full</button>
-      <button type="button" id="saveAvatar">Download avatar</button>
+  <div class="stage">
+    <div class="viewport"><canvas id="stage" width="1920" height="1200" role="img" aria-label="Artwork preview"></canvas></div>
+    <div class="under">
+      <div class="views" role="group" aria-label="View">
+        <button type="button" data-view="profile" aria-pressed="true">On profile</button>
+        <button type="button" data-view="art" aria-pressed="false">Full image</button>
+      </div>
+      <p id="hint" class="hint"></p>
     </div>
-    <p class="hint">Your images never leave your computer. Not affiliated with Valve.</p>
-  </section>
-</aside>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="tabs" role="tablist" aria-label="Controls">
+      <button type="button" role="tab" id="tab-image" aria-controls="pane-image" aria-selected="true">Image</button>
+      <button type="button" role="tab" id="tab-showcase" aria-controls="pane-showcase" aria-selected="false" tabindex="-1">Showcase</button>
+      <button type="button" role="tab" id="tab-text" aria-controls="pane-text" aria-selected="false" tabindex="-1">Text</button>
+      <button type="button" role="tab" id="tab-effects" aria-controls="pane-effects" aria-selected="false" tabindex="-1">Effects</button>
+    </div>
+
+    <div class="pane" role="tabpanel" id="pane-image" aria-labelledby="tab-image">
+      <section>
+        <h2>Your image</h2>
+        <button type="button" id="choose" class="wide">Choose image</button>
+        <label class="check" id="bgRow"><input type="checkbox" id="hasBg"> This is my Steam background: line the pieces up with it</label>
+        <label id="zoomRow" hidden>Zoom <output></output>
+          <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+        </label>
+        <button type="button" id="flip" class="wide" hidden>Flip horizontally</button>
+      </section>
+      <section>
+        <h2>Scenes</h2>
+        <div id="styles" class="styles"></div>
+        <button type="button" id="shuffle" class="wide">New variation</button>
+      </section>
+      <section id="colorSection">
+        <h2>Colors</h2>
+        <div id="palettes" class="palettes"></div>
+        <div id="colors" class="colors"></div>
+      </section>
+    </div>
+
+    <div class="pane" role="tabpanel" id="pane-showcase" aria-labelledby="tab-showcase" hidden>
+      <section>
+        <h2>Type</h2>
+        <input type="hidden" id="layout" value="artwork">
+        <div class="layouts" role="group" aria-label="Showcase type">
+          <button type="button" data-layout="artwork"><i style="--cols: 506fr 100fr"><b></b><b></b></i><span>Artwork</span></button>
+          <button type="button" data-layout="featured"><i style="--cols: 1fr"><b></b></i><span>Featured</span></button>
+          <button type="button" data-layout="workshop"><i style="--cols: repeat(5, 1fr)"><b></b><b></b><b></b><b></b><b></b></i><span>Workshop</span></button>
+        </div>
+        <p id="sizes" class="hint"></p>
+      </section>
+      <section>
+        <h2>Size and border</h2>
+        <label>Height <output></output><input type="range" id="height" min="200" max="900" step="10" value="700"></label>
+        <label class="check"><input type="checkbox" id="border"> Colored border on each piece</label>
+      </section>
+      <section>
+        <h2>Fine alignment</h2>
+        <p class="hint">Use these if the pieces do not line up on your real profile.</p>
+        <label>Horizontal <output></output><input type="range" id="offX" min="440" max="560" value="494"></label>
+        <label>Vertical <output></output><input type="range" id="offY" min="200" max="600" value="256"></label>
+        <label>Gap between pieces <output></output><input type="range" id="gap" min="0" max="30" value="8"></label>
+      </section>
+    </div>
+
+    <div class="pane" role="tabpanel" id="pane-text" aria-labelledby="tab-text" hidden>
+      <section>
+        <h2>Text on the artwork</h2>
+        <label>Text <input type="text" id="text" maxlength="24" placeholder="Your nickname" autocomplete="off"></label>
+        <label>Font
+          <select id="font">
+            <option value="700 #px Bahnschrift, 'Arial Narrow', sans-serif">Technical</option>
+            <option value="400 #px Impact, 'Arial Black', sans-serif">Heavy</option>
+            <option value="italic 400 #px Georgia, serif">Elegant</option>
+            <option value="400 #px 'Segoe Script', 'Brush Script MT', cursive">Handwritten</option>
+          </select>
+        </label>
+        <label>Position <output></output><input type="range" id="textY" min="10" max="95" value="86"></label>
+      </section>
+    </div>
+
+    <div class="pane" role="tabpanel" id="pane-effects" aria-labelledby="tab-effects" hidden>
+      <section>
+        <h2>Effects</h2>
+        <label>Brightness <output></output><input type="range" id="bright" min="40" max="160" value="100"></label>
+        <label>Saturation <output></output><input type="range" id="sat" min="0" max="200" value="100"></label>
+        <label>Blur <output></output><input type="range" id="blur" min="0" max="20" value="0"></label>
+        <label>Vignette <output></output><input type="range" id="vig" min="0" max="100" value="25"></label>
+        <label>Grain <output></output><input type="range" id="grain" min="0" max="100" value="12"></label>
+        <button type="button" id="reset" class="wide">Reset effects</button>
+      </section>
+    </div>
+
+    <p class="legal">Your images never leave your computer. Not affiliated with Valve.</p>
+  </aside>
+</main>
+
+<p id="status" class="toast" role="status"></p>
 <script src="app.js"></script>
 </body>
 </html>
