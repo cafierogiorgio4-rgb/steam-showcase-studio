@@ -282,7 +282,7 @@ canvas.draggable:active { cursor: grabbing; }
 }
 .toast:empty { visibility: hidden; }
 .dropping::after {
-  content: "Drop the image to open it";
+  content: attr(data-drop);
   position: fixed;
   z-index: 40;
   inset: 12px;
@@ -511,3 +511,18 @@ label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; backgro
 @media (hover: none) and (pointer: coarse) { .mouse { display: none; } }
 .panel .legal a { color: var(--blue); }
 @media (max-width: 460px) { .wideonly { display: none; } }
+
+/* ---------- Language ---------- */
+
+.langs { display: flex; flex: none; background: var(--deep); border-radius: 2px; }
+.langs button { min-height: 32px; padding: 4px 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.langs button:hover { color: #fff; }
+.langs button[aria-pressed=true] { background: var(--steel); color: #fff; }
+.topbar .langs { margin-right: -16px; }
+.shortonly { display: none; }
+@media (max-width: 980px) { .topbar .langs { margin: 0 0 0 auto; } }
+@media (max-width: 460px) {
+  .shortonly { display: inline; }
+  .topbar .source { display: none; }
+  .downloads .go, .topbar > .go { padding: 6px 12px; }
+}

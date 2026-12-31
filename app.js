@@ -4,6 +4,18 @@ const W = 1920, H = 1200;
 const $ = id => document.getElementById(id);
 const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
+/* ---------- Language: English in the page and in the code, Italian in it.js ---------- */
+
+function savedLanguage() {
+  try { return localStorage.getItem('language'); } catch { return null; }
+}
+let lang = savedLanguage() || (navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en');
+
+function t(text, ...values) {
+  const out = lang === 'it' ? IT[text] || text : text;
+  return out.replace(/\{(\d)\}/g, (_, i) => values[i]);
+}
+
 /* ---------- Seeded randomness and noise ---------- */
 
 function rng(seed) {
@@ -601,27 +613,28 @@ function drawStage() {
   ctx.fillStyle = '#53a4c4';
   ctx.fillRect(501, 21, 170, 170);
   ctx.drawImage(avatarCanvas(), 504, 24, 164, 164);
-  write($('text').value.trim() || 'Your nickname', 692, 56, 30, '#ffffff');
+  write($('text').value.trim() || t('Your nickname'), 692, 56, 30, '#ffffff');
   ctx.fillStyle = 'rgba(255,255,255,.14)';
   [[692, 86, 330], [692, 108, 250]].forEach(([x, y, w]) => ctx.fillRect(x, y, w, 9));
 
   // Level 10 is where showcases unlock.
-  write('Level', 1160, 56, 28, '#ffffff', 300);
+  write(t('Level'), 1160, 56, 28, '#ffffff', 300);
+  const badge = 1160 + ctx.measureText(t('Level')).width + 34;
   ctx.strokeStyle = '#c9434f';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(1262, 46, 19, 0, 7);
+  ctx.arc(badge, 46, 19, 0, 7);
   ctx.stroke();
   ctx.textAlign = 'center';
-  write('10', 1262, 53, 19, '#ffffff');
+  write('10', badge, 53, 19, '#ffffff');
   ctx.fillStyle = 'rgba(103,193,245,.18)';
-  ctx.fillRect(1160, 88, 128, 34);
-  write('Edit Profile', 1224, 111, 16, '#a9dcfa');
+  ctx.fillRect(1160, 88, 150, 34);
+  write(t('Edit Profile'), 1235, 111, 16, '#a9dcfa');
   ctx.textAlign = 'left';
 
-  write('Currently Online', 1160, 244, 24, '#57cbde', 300);
+  write(t('Currently Online'), 1160, 244, 24, '#57cbde', 300);
   ['Badges', 'Games', 'Inventory', 'Screenshots', 'Artwork', 'Groups', 'Friends'].forEach((label, i) => {
-    write(label, 1160, 300 + i * 46, 18, '#dfe8ef');
+    write(t(label), 1160, 300 + i * 46, 18, '#dfe8ef');
   });
 
   ctx.fillStyle = 'rgba(0,0,0,.32)';
@@ -631,7 +644,7 @@ function drawStage() {
   head.addColorStop(1, 'rgba(102,192,244,.05)');
   ctx.fillStyle = head;
   ctx.fillRect(first.x - 8, first.y - 42, 652, 34);
-  write(TITLES[$('layout').value], first.x + 4, first.y - 19, 18, '#ffffff');
+  write(t(TITLES[$('layout').value]), first.x + 4, first.y - 19, 18, '#ffffff');
   all.forEach(p => drawPiece(ctx, p, p.x, p.y, 1, all));
   return left;
 }
@@ -738,9 +751,9 @@ function syncUi() {
   $('avZoom').value = avatarCrop().zoom;
   $('avColor').value = avatarColor();
   $('avArtwork').hidden = !av.image;
-  $('avSource').textContent = av.image ? 'Using a separate image.' : 'Using your showcase artwork. You can choose a different image just for the profile picture.';
+  $('avSource').textContent = t(av.image ? 'Using a separate image.' : 'Using your showcase artwork. You can choose a different image just for the profile picture.');
   [...$('frames').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.frame === av.frame));
-  document.querySelectorAll('[data-nick]').forEach(n => { n.textContent = $('text').value.trim() || 'Your nickname'; });
+  document.querySelectorAll('[data-nick]').forEach(n => { n.textContent = $('text').value.trim() || t('Your nickname'); });
   [...$('ideas').children].forEach((b, i) => b.setAttribute('aria-pressed', state.idea === i));
   $('bgRow').hidden = !state.image;
   document.querySelectorAll('.panel input[type=range]').forEach(i => {
@@ -749,9 +762,9 @@ function syncUi() {
   });
   document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === $('layout').value));
   const all = pieces(), size = p => `${p.out} × ${Math.round(p.h * p.out / p.w)} px`;
-  $('sizes').textContent = all.length === 1 ? `You get one piece, ${size(all[0])}.`
-    : all.length === 2 ? `You get two pieces, ${size(all[0])} and ${size(all[1])}.`
-    : `You get five pieces, ${size(all[0])} each.`;
+  $('sizes').textContent = all.length === 1 ? t('You get one piece, {0}.', size(all[0]))
+    : all.length === 2 ? t('You get two pieces, {0} and {1}.', size(all[0]), size(all[1]))
+    : t('You get five pieces, {0} each.', size(all[0]));
   document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', state.started && !state.image && b.dataset.style === state.style));
   document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', PALETTES[b.dataset.palette][1].join() === state.colors.join()));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
@@ -759,16 +772,16 @@ function syncUi() {
   $('zoomRow').hidden = $('flip').hidden = !state.image;
   $('colorSection').hidden = $('shuffle').hidden = !state.started || !!state.image;
   $('stage').classList.toggle('draggable', !!state.image);
-  $('hint').textContent = !state.started ? ''
+  $('hint').textContent = t(!state.started ? ''
     : !state.image ? 'Pick an idea or adjust the controls.'
     : $('hasBg').checked ? 'To line up with your background, use the original Steam file and keep zoom at 1×.'
-    : 'Drag the preview to reposition the image.';
+    : 'Drag the preview to reposition the image.');
 }
 
 /* ---------- Export ---------- */
 
 const toBlob = canvas => new Promise((resolve, reject) => canvas.toBlob(
-  blob => (blob ? resolve(blob) : reject(new Error('The PNG could not be created.'))), 'image/png'));
+  blob => (blob ? resolve(blob) : reject(new Error(t('The PNG could not be created.')))), 'image/png'));
 
 function saveBlob(blob, name) {
   const a = document.createElement('a');
@@ -837,9 +850,9 @@ async function report(job, done) {
   $('more').open = false;
   try {
     await job();
-    say(done);
+    say(t(done));
   } catch (e) {
-    say(`Download failed. ${e.message}`);
+    say(t('Download failed. {0}', e.message));
   }
 }
 
@@ -935,8 +948,7 @@ new ResizeObserver(() => [0, 1, 2, 3, 4].forEach(paintCut)).observe($('cut'));
 })();
 
 PALETTES.forEach(([name, cols], i) => {
-  const b = Object.assign(document.createElement('button'), { type: 'button', title: name });
-  b.setAttribute('aria-label', `${name} palette`);
+  const b = Object.assign(document.createElement('button'), { type: 'button' });
   b.dataset.palette = i;
   b.style.background = `linear-gradient(90deg, ${cols.map((c, k) => `${c} ${k * 20}% ${k * 20 + 20}%`).join(',')})`;
   b.onclick = () => { state.colors = [...cols]; state.ownColors = true; update('art'); refreshIdeas(); };
@@ -944,7 +956,6 @@ PALETTES.forEach(([name, cols], i) => {
 });
 state.colors.forEach((_, i) => {
   const input = Object.assign(document.createElement('input'), { type: 'color' });
-  input.setAttribute('aria-label', `Color ${i + 1} of 5, dark to light`);
   input.oninput = () => { state.colors[i] = input.value; state.ownColors = true; update('art'); refreshIdeas(); };
   $('colors').append(input);
 });
@@ -1061,7 +1072,7 @@ async function loadImage(file) {
     refreshIdeas();
     go('showcase');
   } catch {
-    say('This file could not be opened. Try a JPG, PNG or WebP image.');
+    say(t('This file could not be opened. Try a JPG, PNG or WebP image.'));
   }
 }
 $('choose').onclick = $('chooseHome').onclick = $('avChoose').onclick = () => $('file').click();
@@ -1168,4 +1179,52 @@ function go(at) {
   else location.hash = at;
 }
 addEventListener('hashchange', route);
+
+/* ---------- Translating the page ---------- */
+
+// Remembers every English text once; switching language only rewrites them.
+const TEXTS = [], GUIDE_EN = $('pageGuide').innerHTML, TITLE_EN = document.title;
+{
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const node = walk.currentNode, text = node.data.trim();
+    if (!text || node.parentElement.closest('script, #pageGuide, .langs')) continue;
+    TEXTS.push([text, v => { node.data = node.data.replace(node.data.trim(), () => v); }]);
+  }
+  document.querySelectorAll('[aria-label], [placeholder]').forEach(el => {
+    if (el.closest('#pageGuide, [data-lang]')) return;
+    for (const name of ['aria-label', 'placeholder']) {
+      if (el.hasAttribute(name)) TEXTS.push([el.getAttribute(name), v => el.setAttribute(name, v)]);
+    }
+  });
+  const about = document.querySelector('meta[name=description]');
+  TEXTS.push([about.content, v => { about.content = v; }]);
+}
+
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = t(TITLE_EN);
+  document.body.dataset.drop = t('Drop the image to open it');
+  TEXTS.forEach(([text, set]) => set(t(text)));
+  $('pageGuide').innerHTML = lang === 'it' ? IT_GUIDE : GUIDE_EN;
+  document.querySelectorAll('[data-palette]').forEach(b => {
+    b.title = t(PALETTES[b.dataset.palette][0]);
+    b.setAttribute('aria-label', t('{0} palette', b.title));
+  });
+  [...$('colors').children].forEach((c, i) => c.setAttribute('aria-label', t('Color {0} of 5, dark to light', i + 1)));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+}
+
+document.querySelectorAll('[data-lang]').forEach(b => {
+  b.onclick = () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem('language', lang); } catch { /* the choice just lasts until the page closes */ }
+    say('');
+    translate();
+    syncUi();
+    update();
+    if (state.started) refreshIdeas();
+  };
+});
+translate();
 route();

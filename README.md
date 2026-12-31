@@ -14,6 +14,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 - **Built-in artwork.** No image? Generate mountains, nebulas, synthwave, auroras, waves or city skylines in any colors.
 - **Profile picture.** Crop your artwork or a separate image, add a frame and check it at every size Steam uses.
 - **Step-by-step guide.** Instructions for making and uploading everything, inside the app.
+- **English and Italian.** The app follows the browser's language, and a switch in the top bar changes it.
 - **Finishing touches.** Zoom, flip, text, borders, blur, vignette and grain.
 - **Ready to upload.** Export the pieces, the full image (1920 × 1200) and the profile picture (184 × 184) as PNG.
 
@@ -44,7 +45,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 ## Development
 
-Plain HTML, CSS and JavaScript, with no dependencies or build step. Everything lives in `index.html`, `style.css` and `app.js`.
+Plain HTML, CSS and JavaScript, with no dependencies or build step. Everything lives in `index.html`, `style.css` and `app.js`; the Italian texts are in `it.js`.
 
 ---
 
