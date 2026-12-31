@@ -526,3 +526,15 @@ label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; backgro
   .topbar .source { display: none; }
   .downloads .go, .topbar > .go { padding: 6px 12px; }
 }
+/* Very narrow windows */
+@media (max-width: 359px) {
+  .topbar { padding-inline: 12px; column-gap: 8px; }
+  .brand a { gap: 8px; }
+  .brand span { font-size: 16px; }
+  .langs button { padding: 4px 7px; }
+  .downloads .go, .topbar > .go { padding: 6px 8px; font-size: 13px; }
+  .more summary { width: 30px; }
+  .nav { width: calc(100% + 24px); margin: 0 -12px; gap: 0; }
+  .nav a { padding: 3px 9px 0; font-size: 13px; }
+  .under .hint { display: none; }
+}
