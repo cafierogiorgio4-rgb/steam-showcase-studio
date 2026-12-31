@@ -321,7 +321,7 @@ const STYLES = {
 
 const state = {
   style: 'mountains', seed: 7, colors: [...PALETTES[0][1]], view: 'profile',
-  image: null, started: false, accent: '#ffffff', idea: null, zoom: 1, panX: 0, panY: 0, focus: [747, 500], focusSize: 420
+  image: null, started: false, page: 'home', mode: 'showcase', accent: '#ffffff', idea: null, zoom: 1, panX: 0, panY: 0, focus: [747, 500], focusSize: 420
 };
 const art = makeCanvas(W, H);    // drawing or photo, before effects
 const final = makeCanvas(W, H);  // with effects applied
@@ -453,13 +453,110 @@ function drawPiece(ctx, p, dx, dy, scale, all) {
   ctx.restore();
 }
 
-function avatarCanvas() {
-  const c = makeCanvas(184, 184), s = state.focusSize;
-  const x = clamp(state.focus[0] - s / 2, 0, W - s), y = clamp(state.focus[1] - s / 2, 0, H - s);
-  const ctx = c.getContext('2d');
+/* ---------- Profile picture ---------- */
+// Empty values follow the artwork automatically until the user changes them.
+
+const av = { image: null, accent: null, x: null, y: null, zoom: null, frame: 'clean', color: null };
+
+const FRAMES = {
+  clean: ['Clean', () => {}],
+  line: ['Line', (ctx, n, c) => {
+    ctx.strokeStyle = css(c);
+    ctx.lineWidth = n * 0.05;
+    ctx.strokeRect(n * 0.025, n * 0.025, n * 0.95, n * 0.95);
+  }],
+  double: ['Double', (ctx, n, c) => {
+    ctx.strokeStyle = css(c);
+    ctx.lineWidth = n * 0.022;
+    ctx.strokeRect(n * 0.03, n * 0.03, n * 0.94, n * 0.94);
+    ctx.strokeRect(n * 0.075, n * 0.075, n * 0.85, n * 0.85);
+  }],
+  corners: ['Corners', (ctx, n, c) => {
+    ctx.strokeStyle = css(c);
+    ctx.lineWidth = n * 0.04;
+    const a = n * 0.07, b = n * 0.27;
+    ctx.beginPath();
+    for (const [x, y, sx, sy] of [[0, 0, 1, 1], [n, 0, -1, 1], [n, n, -1, -1], [0, n, 1, -1]]) {
+      ctx.moveTo(x + sx * b, y + sy * a);
+      ctx.lineTo(x + sx * a, y + sy * a);
+      ctx.lineTo(x + sx * a, y + sy * b);
+    }
+    ctx.stroke();
+  }],
+  glow: ['Glow', (ctx, n, c) => {
+    for (const [x0, y0, x1, y1] of [[0, 0, 1, 0], [n, 0, -1, 0], [0, 0, 0, 1], [0, n, 0, -1]]) {
+      const g = ctx.createLinearGradient(x0, y0, x0 + x1 * n * 0.24, y0 + y1 * n * 0.24);
+      g.addColorStop(0, css(c, 0.85));
+      g.addColorStop(0.3, css(c, 0.35));
+      g.addColorStop(1, css(c, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, n, n);
+    }
+  }],
+  fade: ['Fade', (ctx, n, c) => {
+    const g = ctx.createLinearGradient(0, n, 0, n * 0.35);
+    g.addColorStop(0, css(c, 0.95));
+    g.addColorStop(1, css(c, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, n, n);
+  }]
+};
+
+function avatarColor() {
+  if (av.color) return av.color;
+  const auto = av.image ? av.accent : state.image ? state.accent : state.colors[3];
+  if (auto[0] === '#') return auto;
+  return '#' + auto.match(/\d+/g).slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('');
+}
+
+// The square of the source picture that ends up in the profile picture.
+function avatarCrop() {
+  const src = av.image || final, base = Math.min(src.width, src.height);
+  const zoom = av.zoom || (av.image ? 1 : base / state.focusSize), s = base / zoom;
+  const [cx, cy] = av.x !== null ? [av.x, av.y] : av.image ? [src.width / 2, src.height / 2] : state.focus;
+  return { src, s, zoom, x: clamp(cx - s / 2, 0, src.width - s), y: clamp(cy - s / 2, 0, src.height - s) };
+}
+
+function avatarCanvas(n = 184, frame = av.frame) {
+  const c = makeCanvas(n, n), ctx = c.getContext('2d'), { src, s, x, y } = avatarCrop();
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(final, x, y, s, s, 0, 0, 184, 184);
+  ctx.filter = `brightness(${num('avBright')}%) saturate(${num('avSat')}%)`;
+  ctx.drawImage(src, x, y, s, s, 0, 0, n, n);
+  ctx.filter = 'none';
+  FRAMES[frame][1](ctx, n, hex(avatarColor()));
   return c;
+}
+
+function renderAvatar() {
+  $('avBig').getContext('2d').drawImage(avatarCanvas(736), 0, 0);
+  // Small previews start from the exported size, as Steam does.
+  const file = avatarCanvas(), dpr = Math.min(3, Math.ceil(devicePixelRatio));
+  document.querySelectorAll('[data-avatar]').forEach(c => {
+    c.width = c.height = c.dataset.avatar * dpr;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(file, 0, 0, c.width, c.height);
+  });
+  Object.keys(FRAMES).forEach((key, i) => {
+    $('frames').children[i].firstChild.getContext('2d').drawImage(avatarCanvas(200, key), 0, 0);
+  });
+}
+
+function moveAvatar(dx, dy) {
+  const { src, s, x, y } = avatarCrop();
+  av.x = clamp(x + dx + s / 2, s / 2, src.width - s / 2);
+  av.y = clamp(y + dy + s / 2, s / 2, src.height - s / 2);
+  update();
+}
+
+function zoomAvatar(zoom) {
+  const { s, x, y } = avatarCrop();
+  Object.assign(av, { x: x + s / 2, y: y + s / 2, zoom: clamp(zoom, 1, 6) });
+  update();
+}
+
+function centerAvatar() {
+  av.x = av.y = av.zoom = null;
 }
 
 // Without a Steam background the page around the profile is empty, so the
@@ -614,17 +711,36 @@ function update(from = 'stage') {
     level = 0;
     if (l > 2) renderArt();
     if (l > 1) renderFinal();
-    drawStage();
+    if (state.mode === 'avatar') renderAvatar();
+    else drawStage();
     syncUi();
   });
 }
 
-const UNITS = { zoom: '×', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%' };
+const UNITS = { zoom: '×', avZoom: '×', avBright: '%', avSat: '%', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%' };
 
 function syncUi() {
-  document.body.classList.toggle('editing', state.started);
-  $('empty').hidden = $('source').hidden = state.started;
-  $('editor').hidden = $('downloads').hidden = !state.started;
+  const editing = state.page === 'editor', avatar = state.mode === 'avatar';
+  document.body.classList.toggle('editing', editing);
+  $('empty').hidden = state.page !== 'home';
+  $('pageGuide').hidden = state.page !== 'guide';
+  $('editor').hidden = !editing;
+  $('source').hidden = editing;
+  $('downloads').hidden = !editing || avatar;
+  $('saveAvatarMain').hidden = !editing || !avatar;
+  ['ideas', 'stageShowcase', 'panelShowcase'].forEach(id => { $(id).hidden = avatar; });
+  ['frames', 'stageAvatar', 'panelAvatar'].forEach(id => { $(id).hidden = !avatar; });
+  const here = editing ? (avatar ? '#avatar' : '#showcase') : state.page === 'guide' ? '#guide' : '';
+  document.querySelectorAll('.nav a').forEach(a => {
+    if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  $('avZoom').value = avatarCrop().zoom;
+  $('avColor').value = avatarColor();
+  $('avArtwork').hidden = !av.image;
+  $('avSource').textContent = av.image ? 'Using a separate image.' : 'Using your showcase artwork. You can choose a different image just for the profile picture.';
+  [...$('frames').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.frame === av.frame));
+  document.querySelectorAll('[data-nick]').forEach(n => { n.textContent = $('text').value.trim() || 'Your nickname'; });
   [...$('ideas').children].forEach((b, i) => b.setAttribute('aria-pressed', state.idea === i));
   $('bgRow').hidden = !state.image;
   document.querySelectorAll('.panel input[type=range]').forEach(i => {
@@ -739,7 +855,7 @@ $('savePieces').onclick = () => {
   }, 'Download started.');
 };
 $('saveArt').onclick = () => report(() => save(final, 'full-image'), 'Download started.');
-$('saveAvatar').onclick = () => report(() => save(avatarCanvas(), 'avatar'), 'Download started.');
+$('saveAvatar').onclick = $('saveAvatarMain').onclick = () => report(() => save(avatarCanvas(), 'profile-picture'), 'Download started.');
 
 /* ---------- Controls ---------- */
 
@@ -749,8 +865,9 @@ const caption = text => Object.assign(document.createElement('span'), { textCont
 const SCENE_PALETTE = { mountains: 0, nebula: 4, synthwave: 0, aurora: 1, waves: 3, city: 2 };
 const scenes = {};
 
-function openScene(key) {
+function pickScene(key) {
   state.image = null;
+  if (!av.image) centerAvatar();
   $('file').value = '';
   $('hasBg').checked = false;
   state.started = true;
@@ -765,7 +882,7 @@ for (const [key, [label]] of Object.entries(STYLES)) {
   for (const place of ['scenes', 'styles']) {
     const b = Object.assign(document.createElement('button'), { type: 'button' });
     b.append(makeCanvas(320, 200), caption(label));
-    b.onclick = () => openScene(key);
+    b.onclick = () => { pickScene(key); go('showcase'); };
     if (place === 'styles') b.dataset.style = key;
     else b.onpointerenter = b.onfocus = () => showCut(key);
     $(place).append(b);
@@ -917,11 +1034,20 @@ $('reset').onclick = () => {
 let loadId = 0;
 async function loadImage(file) {
   if (!file) return;
-  const id = ++loadId;
+  const id = ++loadId, forAvatar = state.page === 'editor' && state.mode === 'avatar';
   try {
     const bitmap = await createImageBitmap(file);
     if (id !== loadId) return;
+    if (forAvatar) {
+      av.image = toCanvas(bitmap);
+      av.accent = vividColor(av.image);
+      centerAvatar();
+      say('');
+      update();
+      return;
+    }
     state.image = toCanvas(bitmap);
+    if (!av.image) centerAvatar();
     state.zoom = $('zoom').value = 1;
     state.panX = state.panY = 0;
     state.accent = vividColor(state.image);
@@ -933,12 +1059,16 @@ async function loadImage(file) {
     say('');
     update('art');
     refreshIdeas();
+    go('showcase');
   } catch {
     say('This file could not be opened. Try a JPG, PNG or WebP image.');
   }
 }
-$('choose').onclick = $('chooseHome').onclick = () => $('file').click();
-$('file').onchange = e => loadImage(e.target.files[0]);
+$('choose').onclick = $('chooseHome').onclick = $('avChoose').onclick = () => $('file').click();
+$('file').onchange = e => {
+  loadImage(e.target.files[0]);
+  e.target.value = '';  // so the same file can be chosen again
+};
 addEventListener('paste', e => {
   const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
   if (file) loadImage(file);
@@ -970,4 +1100,72 @@ $('stage').addEventListener('pointermove', e => {
   drag = null;
 }));
 
-syncUi();
+/* ---------- Profile picture controls ---------- */
+
+for (const [key, [label]] of Object.entries(FRAMES)) {
+  const b = Object.assign(document.createElement('button'), { type: 'button' });
+  b.dataset.frame = key;
+  b.append(makeCanvas(200, 200), caption(label));
+  b.onclick = () => { av.frame = key; update(); };
+  $('frames').append(b);
+}
+$('avZoom').addEventListener('input', () => zoomAvatar(num('avZoom')));
+$('avCenter').onclick = () => { centerAvatar(); update(); };
+$('avArtwork').onclick = () => { av.image = null; centerAvatar(); update(); };
+$('avColor').addEventListener('input', () => {
+  av.color = $('avColor').value;
+  // A color needs a frame to show up in.
+  if (av.frame === 'clean') av.frame = 'line';
+  update();
+});
+['avBright', 'avSat'].forEach(id => $(id).addEventListener('input', () => update()));
+
+let avDrag = null;
+$('avBig').addEventListener('pointerdown', e => {
+  avDrag = [e.clientX, e.clientY];
+  $('avBig').setPointerCapture(e.pointerId);
+});
+$('avBig').addEventListener('pointermove', e => {
+  if (!avDrag) return;
+  const k = avatarCrop().s / $('avBig').clientWidth;
+  moveAvatar((avDrag[0] - e.clientX) * k, (avDrag[1] - e.clientY) * k);
+  avDrag = [e.clientX, e.clientY];
+});
+['pointerup', 'pointercancel'].forEach(t => $('avBig').addEventListener(t, () => { avDrag = null; }));
+$('avBig').addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAvatar(avatarCrop().zoom * Math.exp(-clamp(e.deltaY, -100, 100) * 0.0012));
+}, { passive: false });
+$('avBig').addEventListener('keydown', e => {
+  const move = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const step = avatarCrop().s * 0.03;
+  moveAvatar(move[0] * step, move[1] * step);
+});
+
+/* ---------- Pages: the address says which one is open ---------- */
+
+function route() {
+  const at = location.hash.slice(1);
+  if (at.startsWith('guide')) state.page = 'guide';
+  else if (at === 'avatar') {
+    if (!state.started) pickScene('nebula');
+    state.page = 'editor';
+    state.mode = 'avatar';
+  } else if (at === 'showcase' && state.started) {
+    state.page = 'editor';
+    state.mode = 'showcase';
+  } else state.page = 'home';
+  syncUi();
+  update();
+  const section = at.startsWith('guide-') && $(at);
+  if (section) section.scrollIntoView();
+  else scrollTo(0, 0);
+}
+function go(at) {
+  if (location.hash === `#${at}`) route();
+  else location.hash = at;
+}
+addEventListener('hashchange', route);
+route();

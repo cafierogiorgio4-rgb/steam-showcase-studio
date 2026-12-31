@@ -12,8 +12,10 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 - **Six ready-made ideas.** Natural, Cinema, Five panels, Neon, Black & white and Dream, all rendered with your own image.
 - **Background matching.** Cut pieces out of the Steam background you already use so they line up with it.
 - **Built-in artwork.** No image? Generate mountains, nebulas, synthwave, auroras, waves or city skylines in any colors.
+- **Profile picture.** Crop your artwork or a separate image, add a frame and check it at every size Steam uses.
+- **Step-by-step guide.** Instructions for making and uploading everything, inside the app.
 - **Finishing touches.** Zoom, flip, text, borders, blur, vignette and grain.
-- **Ready to upload.** Export the pieces, the full image (1920 × 1200) and a matching avatar (184 × 184) as PNG.
+- **Ready to upload.** Export the pieces, the full image (1920 × 1200) and the profile picture (184 × 184) as PNG.
 
 ## Getting started
 

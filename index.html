@@ -7,22 +7,28 @@
 <meta name="description" content="Drop in an image, preview it on a Steam profile and download pieces cut to fit your showcases.">
 <meta name="theme-color" content="#171a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2366c0f4' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
-  <h1 class="brand">
+  <h1 class="brand"><a href="#">
     <svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M0 0h19v26H0zM22 0h4v26h-4z"/></svg>
     <span>Showcase Studio</span>
-  </h1>
+  </a></h1>
+  <nav class="nav" aria-label="Main">
+    <a href="#showcase">Showcase</a>
+    <a href="#avatar">Profile picture</a>
+    <a href="#guide">Guide</a>
+  </nav>
   <a id="source" class="source" href="https://github.com/cafierogiorgio4-rgb/steam-showcase-studio">Source code</a>
+  <button type="button" id="saveAvatarMain" class="go" hidden>Download <span class="wideonly">profile </span>picture</button>
   <div id="downloads" class="downloads" hidden>
     <button type="button" id="savePieces" class="go">Download pieces</button>
     <details id="more" class="more">
       <summary aria-label="More downloads"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu">
         <button type="button" id="saveArt">Full image <span>1920 × 1200</span></button>
-        <button type="button" id="saveAvatar">Avatar <span>184 × 184</span></button>
+        <button type="button" id="saveAvatar">Profile picture <span>184 × 184</span></button>
       </div>
     </details>
   </div>
@@ -39,6 +45,8 @@
       <div class="start">
         <button type="button" id="chooseHome" class="go big">Choose image</button>
         <p>Or drop it anywhere on this page, or paste it with Ctrl+V.</p>
+        <a href="#avatar" class="second">Make a profile picture</a>
+        <a href="#guide">Read the step-by-step guide</a>
       </div>
     </div>
   </section>
@@ -49,10 +57,101 @@
   <p class="legal">Your images never leave your computer. Independent project, not affiliated with Valve.</p>
 </main>
 
+<main id="pageGuide" class="guide" hidden>
+  <header class="guide-head">
+    <h2>How to decorate your Steam profile</h2>
+    <p>From your image to a finished profile, one step at a time.</p>
+  </header>
+
+  <nav class="index" aria-label="Guide index">
+    <h3>Guide index</h3>
+    <a href="#guide-start">Before you start</a>
+    <a href="#guide-picture">Make your profile picture</a>
+    <a href="#guide-artwork">Make your showcase artwork</a>
+    <a href="#guide-upload">Put the artwork on Steam</a>
+    <a href="#guide-background">Match your Steam background</a>
+    <a href="#guide-help">If something looks wrong</a>
+  </nav>
+
+  <div class="chapters">
+    <section id="guide-start">
+      <h3>Before you start</h3>
+      <ul>
+        <li>Anyone can change their profile picture. Showcases unlock at Steam level 10.</li>
+        <li>Use images you made or have permission to use.</li>
+        <li>You will upload the files yourself on Steam's own site. Showcase Studio never asks for your Steam login.</li>
+      </ul>
+    </section>
+
+    <section id="guide-picture">
+      <h3>Make your profile picture</h3>
+      <ol>
+        <li><b>Open the editor.</b> Go to <a href="#avatar">Profile picture</a> and select <em>Choose image</em>, or keep your showcase artwork so the two match.</li>
+        <li><b>Frame your subject.</b> Drag the picture to move it and use <em>Zoom</em> to get closer. Check the friends list preview: that is the smallest size people will see.</li>
+        <li><b>Pick a frame.</b> Choose one and change its color, or keep it clean.</li>
+        <li><b>Download it.</b> Select <em>Download profile picture</em>. You get a 184 × 184 PNG.</li>
+        <li><b>Upload it to Steam.</b> Open <a href="https://steamcommunity.com/my/edit/avatar" target="_blank" rel="noopener">your avatar settings on Steam</a>, select <em>Upload your avatar</em>, choose the file and save.</li>
+      </ol>
+    </section>
+
+    <section id="guide-artwork">
+      <h3>Make your showcase artwork</h3>
+      <ol>
+        <li><b>Choose an image.</b> Open <a href="#showcase">Showcase</a> and drop in your image, or start from a scene.</li>
+        <li><b>Choose the showcase type.</b> In the <em>Showcase</em> tab, pick the one you will use on Steam.
+          <div class="kinds">
+            <figure><i style="--cols: 506fr 100fr"><b></b><b></b></i><figcaption>Artwork: two pieces, 506 and 100 px wide</figcaption></figure>
+            <figure><i style="--cols: 1fr"><b></b></i><figcaption>Featured: one piece, 630 px wide</figcaption></figure>
+          </div>
+        </li>
+        <li><b>Make it yours.</b> Start from a ready-made idea, then adjust the height, text and effects. Drag the preview to reposition your image.</li>
+        <li><b>Download the pieces.</b> Select <em>Download pieces</em>. Two or more pieces arrive in a ZIP file: extract it before you continue.</li>
+      </ol>
+    </section>
+
+    <section id="guide-upload">
+      <h3>Put the artwork on Steam</h3>
+      <ol>
+        <li><b>Open the upload page.</b> Go to <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener">Steam's artwork upload page</a> and sign in if asked.</li>
+        <li><b>Upload each piece.</b> Add a title, choose the file, confirm that you have the right to use it, and save. Repeat for every piece, and keep the visibility on public.</li>
+        <li><b>Add the showcase.</b> Open <a href="https://steamcommunity.com/my/edit/showcases" target="_blank" rel="noopener">your showcase settings</a> and select <em>Artwork Showcase</em> or <em>Featured Artwork Showcase</em>, the same type you chose here.</li>
+        <li><b>Place the pieces.</b> For Artwork, put <em>center.png</em> in the large slot and <em>side.png</em> in the first small slot. For Featured, there is only one slot.</li>
+        <li><b>Save</b> and open your profile to see the result.</li>
+      </ol>
+    </section>
+
+    <section id="guide-background">
+      <h3>Match your Steam background</h3>
+      <p>The pieces can continue the background of your profile, so they look like one picture. Steam only accepts backgrounds you own there, not your own images.</p>
+      <ol>
+        <li><b>Get the original image.</b> Open the background in your Steam inventory, view it at full size and save it.</li>
+        <li><b>Load it here</b> in <a href="#showcase">Showcase</a>, then tick <em>This is my Steam background</em>. Keep zoom at 1×.</li>
+        <li><b>Download and upload the pieces</b> as described above.</li>
+        <li><b>Set the same background</b> on Steam, under Edit Profile, Profile Background.</li>
+      </ol>
+    </section>
+
+    <section id="guide-help">
+      <h3>If something looks wrong</h3>
+      <dl>
+        <dt>The pieces do not line up</dt>
+        <dd>Move them with <em>Fine alignment</em> in the Showcase tab, then download and upload them again.</dd>
+        <dt>Steam shrinks or rejects a tall image</dt>
+        <dd>Lower the height in the Showcase tab. Some guides suggest pasting code into the browser console instead. Avoid it: code you do not understand can take over your account.</dd>
+        <dt>There is no showcase to select</dt>
+        <dd>Your account needs to be level 10 or higher.</dd>
+        <dt>Workshop pieces cannot be selected</dt>
+        <dd>A Workshop showcase only displays Workshop items, so those pieces cannot be uploaded as artwork.</dd>
+      </dl>
+      <p class="hint">Steam changes its pages from time to time, so a name or a button may differ slightly from this guide.</p>
+    </section>
+  </div>
+</main>
+
 <main id="editor" class="editor" hidden>
   <div id="ideas" class="ideas" role="group" aria-label="Ready-made ideas"></div>
 
-  <div class="stage">
+  <div class="stage" id="stageShowcase">
     <div class="viewport"><canvas id="stage" width="1920" height="1200" role="img" aria-label="Artwork preview"></canvas></div>
     <div class="under">
       <div class="views" role="group" aria-label="View">
@@ -63,7 +162,51 @@
     </div>
   </div>
 
-  <aside class="panel" aria-label="Controls">
+  <div id="frames" class="ideas" role="group" aria-label="Frames" hidden></div>
+
+  <div class="avatar-stage" id="stageAvatar" hidden>
+    <div class="crop">
+      <canvas id="avBig" width="736" height="736" tabindex="0" role="img" aria-label="Profile picture. Use the arrow keys to move it."></canvas>
+      <p class="hint">Drag to move the picture. <span class="mouse">Scroll over it to zoom.</span></p>
+    </div>
+    <div class="seen">
+      <h2>On your profile</h2>
+      <div class="card"><canvas data-avatar="164"></canvas><strong data-nick></strong><span>Currently Online</span></div>
+      <h2>In the friends list</h2>
+      <ul class="friends">
+        <li><canvas data-avatar="32"></canvas><div><strong data-nick></strong><span>Online</span></div></li>
+        <li aria-hidden="true"><i></i><b></b></li>
+        <li aria-hidden="true"><i></i><b></b></li>
+      </ul>
+      <h2>In comments</h2>
+      <div class="comment"><canvas data-avatar="64"></canvas><div><strong data-nick></strong><p>Nice profile!</p></div></div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panelAvatar" aria-label="Profile picture controls" hidden>
+    <div class="pane">
+      <section>
+        <h2>Picture</h2>
+        <p id="avSource" class="hint"></p>
+        <button type="button" id="avChoose" class="wide">Choose image</button>
+        <button type="button" id="avArtwork" class="wide">Use my showcase artwork</button>
+      </section>
+      <section>
+        <h2>Position</h2>
+        <label>Zoom <output></output><input type="range" id="avZoom" min="1" max="6" step="0.01" value="1"></label>
+        <button type="button" id="avCenter" class="wide">Reset position</button>
+      </section>
+      <section>
+        <h2>Frame and color</h2>
+        <label class="row">Frame color <input type="color" id="avColor"></label>
+        <label>Brightness <output></output><input type="range" id="avBright" min="40" max="160" value="100"></label>
+        <label>Saturation <output></output><input type="range" id="avSat" min="0" max="200" value="100"></label>
+      </section>
+    </div>
+    <p class="legal">You get a 184 × 184 PNG, ready for Steam. <a href="#guide-picture">See how to upload it</a>.</p>
+  </aside>
+
+  <aside class="panel" id="panelShowcase" aria-label="Controls">
     <div class="tabs" role="tablist" aria-label="Controls">
       <button type="button" role="tab" id="tab-image" aria-controls="pane-image" aria-selected="true">Image</button>
       <button type="button" role="tab" id="tab-showcase" aria-controls="pane-showcase" aria-selected="false" tabindex="-1">Showcase</button>
@@ -146,11 +289,11 @@
       </section>
     </div>
 
-    <p class="legal">Your images never leave your computer. Not affiliated with Valve.</p>
+    <p class="legal">Not sure how to upload the pieces? <a href="#guide-upload">Follow the guide</a>. Your images never leave your computer. Not affiliated with Valve.</p>
   </aside>
 </main>
 
 <p id="status" class="toast" role="status"></p>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

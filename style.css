@@ -328,3 +328,186 @@ canvas.draggable:active { cursor: grabbing; }
 @media (hover: none) and (pointer: coarse) {
   .start p { display: none; }
 }
+
+/* ---------- Navigation ---------- */
+
+.brand a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.topbar { justify-content: flex-start; gap: 36px; }
+.nav { display: flex; align-self: stretch; gap: 6px; margin-right: auto; }
+.nav a {
+  display: flex;
+  align-items: center;
+  padding: 3px 12px 0;
+  border-bottom: 3px solid transparent;
+  color: #dcdedf;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav a:hover { color: #fff; }
+.nav a[aria-current] { color: #3fb0ff; border-color: #1a9fff; }
+.nav a:focus-visible { outline-offset: -3px; }
+
+/* Section titles, in the manner of a Steam showcase header. */
+.shelf h2, .pane h2, .seen h2, .index h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.pane h2 {
+  margin: 0 -20px;
+  padding: 9px 20px;
+  background: linear-gradient(90deg, rgba(102, 192, 244, .2), rgba(102, 192, 244, .03));
+}
+.pane section { padding-top: 0; }
+.pane section + section { border-top: 0; }
+
+.second {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: rgba(103, 193, 245, .16);
+  color: #a9dcfa;
+  border-radius: 2px;
+  text-decoration: none;
+}
+.second:hover { background: #4a9fd0; color: #fff; }
+.start a:not(.second), .guide a { color: var(--blue); }
+.start a:not(.second):hover, .guide a:hover { color: #fff; }
+
+/* ---------- Profile picture ---------- */
+
+.avatar-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 28px;
+}
+.crop { min-width: 0; display: grid; align-content: center; justify-items: center; gap: 14px; }
+.crop canvas {
+  display: block;
+  width: min(100%, 100vh - var(--bar-h) - 110px);
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 0 0 3px #53a4c4, 0 14px 44px rgba(0, 0, 0, .5);
+}
+.crop canvas:active { cursor: grabbing; }
+.crop canvas:focus-visible { outline-offset: 6px; }
+.seen { display: grid; align-content: center; gap: 10px; }
+.seen h2:not(:first-child) { margin-top: 18px; }
+.seen canvas { display: block; flex: none; }
+.card { padding: 16px; background: linear-gradient(#23425b, #16222f); }
+.card canvas { width: 164px; height: 164px; border: 3px solid #53a4c4; box-sizing: content-box; }
+.card strong { display: block; margin-top: 12px; font-size: 22px; font-weight: 400; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card span { color: #57cbde; }
+.friends { margin: 0; padding: 8px 0; list-style: none; background: #1e2329; }
+.friends li { display: flex; align-items: center; gap: 10px; padding: 5px 14px; line-height: 1.25; font-size: 14px; }
+.friends canvas { width: 32px; height: 32px; border-right: 2px solid #57cbde; box-sizing: content-box; }
+.friends i { flex: none; width: 34px; height: 32px; background: #39424d; }
+.friends b { display: block; height: 8px; width: 96px; background: #39424d; }
+.friends li:nth-child(3) b { width: 70px; }
+.friends strong { display: block; font-weight: 600; color: #6dcff6; }
+.friends span { color: #57a9c4; font-size: 12px; }
+.comment { display: flex; gap: 12px; padding: 12px; background: rgba(0, 0, 0, .28); }
+.comment canvas { width: 64px; height: 64px; }
+.comment strong { color: var(--blue); font-weight: 600; }
+.comment p { color: #b9c9d6; font-size: 14px; }
+label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; background: var(--well); border: 1px solid var(--line); border-radius: 2px; cursor: pointer; }
+
+/* ---------- Guide ---------- */
+
+.guide {
+  width: min(1100px, 100% - 48px);
+  margin: 0 auto;
+  padding: 36px 0 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 20px;
+  align-items: start;
+}
+.guide-head { grid-column: 1 / -1; }
+.guide-head h2 { font-size: 33px; font-weight: 300; line-height: 1.15; }
+.guide-head p { margin-top: 6px; font-size: 16px; color: #b9c9d6; }
+.index { grid-column: 2; grid-row: 2; position: sticky; top: 20px; padding: 14px 0 10px; background: rgba(0, 0, 0, .28); }
+.index h3 { margin: 0; padding: 0 16px 10px; }
+.index a { display: block; padding: 8px 16px; text-decoration: none; }
+.index a:hover { background: var(--steel); }
+.chapters { grid-column: 1; grid-row: 2; display: grid; gap: 14px; }
+.chapters section { padding: 0 24px 22px; background: rgba(0, 0, 0, .24); scroll-margin-top: 16px; }
+.chapters h3 {
+  margin: 0 -24px 18px;
+  padding: 12px 24px;
+  font-size: 19px;
+  font-weight: 400;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(102, 192, 244, .24), rgba(102, 192, 244, .04));
+}
+.chapters section > p, .chapters li, .chapters dd { max-width: 70ch; }
+.chapters section > p { margin-bottom: 16px; }
+.chapters em { font-style: normal; color: #fff; }
+.chapters li > b { color: #fff; font-weight: 600; }
+.chapters ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.chapters ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 18px; }
+.chapters ol > li { position: relative; padding-left: 50px; min-height: 34px; counter-increment: step; }
+/* Step numbers use the ring of a Steam level badge. */
+.chapters ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  color: #fff;
+}
+.chapters dl { margin: 0; }
+.chapters dt { color: #fff; font-weight: 600; }
+.chapters dd { margin: 4px 0 16px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.kinds figure { margin: 0; width: 170px; font-size: 13px; color: var(--muted); }
+.kinds i { display: grid; grid-template-columns: var(--cols); gap: 4px; height: 96px; margin-bottom: 8px; }
+.kinds i b { background: var(--blue); }
+
+@media (max-width: 1180px) and (min-width: 981px) {
+  .avatar-stage { grid-template-columns: minmax(0, 1fr); }
+  .seen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seen > * { grid-column: 1; }
+  .seen h2:not(:first-child) { margin-top: 8px; }
+}
+@media (max-width: 980px) {
+  :root { --bar-h: 104px; }
+  .topbar { flex-wrap: wrap; align-content: space-between; justify-content: space-between; gap: 0 16px; padding-top: 10px; }
+  .nav { order: 3; width: calc(100% + 32px); margin: 0 -16px; height: 44px; align-self: auto; justify-content: center; border-top: 1px solid #2a2f3a; }
+  .nav a { padding: 3px 14px 0; font-size: 14px; }
+  .downloads, .topbar > .go { height: 38px; }
+  .avatar-stage { display: contents; }
+  .crop { order: 1; padding: 20px 16px 14px; }
+  .crop canvas { width: min(100%, 44vh); }
+  .seen { order: 4; padding: 20px 16px 32px; }
+  .guide { width: calc(100% - 32px); padding-top: 20px; grid-template-columns: minmax(0, 1fr); }
+  .index, .chapters { grid-column: 1; grid-row: auto; position: static; }
+  .guide-head h2 { font-size: 27px; }
+  .chapters section { padding-inline: 16px; }
+  .chapters h3 { margin-inline: -16px; padding-inline: 16px; }
+}
+@media (max-width: 560px) {
+  .editing .brand span { position: static; width: auto; height: auto; clip-path: none; font-size: 0; }
+}
+/* Frames are judged by their edges, so their thumbnails are never cropped. */
+#frames canvas { object-fit: contain; object-position: center; }
+@media (max-width: 980px) { #frames { grid-template-rows: 122px; } }
+@media (hover: none) and (pointer: coarse) { .mouse { display: none; } }
+.panel .legal a { color: var(--blue); }
+@media (max-width: 460px) { .wideonly { display: none; } }
