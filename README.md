@@ -4,7 +4,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 **[Open Showcase Studio](https://cafierogiorgio4-rgb.github.io/steam-showcase-studio/)**
 
-![Showcase Studio with a neon city artwork previewed on a Steam profile](docs/screenshot.png)
+![Showcase Studio first screen, with an artwork cut into five pieces](docs/screenshot.png)
 
 ## Features
 
