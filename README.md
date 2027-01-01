@@ -4,7 +4,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 **[Open Showcase Studio](https://cafierogiorgio4-rgb.github.io/steam-showcase-studio/)**
 
-![Showcase Studio first screen, with an artwork cut into five pieces](docs/screenshot.png)
+![Showcase Studio first screen: a Steam profile whose five pieces continue the scene behind it](docs/screenshot.png)
 
 ## Features
 
