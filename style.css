@@ -511,6 +511,12 @@ label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; backgro
 .chapters dl { margin: 0; }
 .chapters dt { color: #fff; font-weight: 600; }
 .chapters dd { margin: 4px 0 16px; }
+.warning { margin-bottom: 22px; padding: 14px 18px 16px; background: rgba(224, 168, 60, .1); border-left: 3px solid #e0a83c; }
+.warning h4 { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: #ffd27a; }
+.warning b { color: #fff; font-weight: 600; }
+.code { display: flex; align-items: stretch; gap: 1px; margin: 12px 0 10px; }
+.code code { flex: 1; min-width: 0; padding: 10px 12px; background: #0b121b; color: #c6e4f6; font: 13px/1.5 Consolas, "Courier New", monospace; overflow-wrap: anywhere; user-select: all; }
+.code button { flex: none; }
 .kinds { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
 .kinds figure { margin: 0; width: 170px; font-size: 13px; color: var(--muted); }
 .kinds i { display: grid; grid-template-columns: var(--cols); height: 124px; margin-bottom: 8px; background: var(--scene) 38% 60% / auto 150%, var(--blue); }
@@ -546,7 +552,7 @@ label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; backgro
 #frames canvas { object-fit: contain; object-position: center; }
 @media (max-width: 980px) { #frames { grid-template-rows: 122px; } }
 @media (hover: none) and (pointer: coarse) { .mouse { display: none; } }
-.panel .legal a { color: var(--blue); }
+.panel .legal a, .panel .hint a { color: var(--blue); }
 @media (max-width: 460px) { .wideonly { display: none; } }
 
 /* ---------- Language ---------- */

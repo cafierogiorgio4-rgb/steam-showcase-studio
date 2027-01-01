@@ -70,6 +70,8 @@ const IT = {
   'Workshop': 'Workshop',
   'Size and border': 'Dimensioni e bordo',
   'Height': 'Altezza',
+  'Steam can cut tall images.': 'Steam può tagliare le immagini alte.',
+  'See what you can do': 'Scopri cosa puoi fare',
   'Colored border on each piece': 'Bordo colorato su ogni pezzo',
   'Fine alignment': 'Allineamento preciso',
   'Use these if the pieces do not line up on your real profile.': 'Usa questi comandi se i pezzi non combaciano sul tuo profilo reale.',
@@ -176,6 +178,8 @@ const IT = {
   'See how to put it on Steam': 'Scopri come metterlo su Steam',
   'Download started. The largest GIF is {0} MB.': 'Download avviato. La GIF più grande pesa {0} MB.',
   'The pieces are too heavy for Steam. Lower the height or the amount of motion.': 'I pezzi sono troppo pesanti per Steam. Riduci l\'altezza o la quantità dell\'effetto.',
+  'Line copied. Paste it only on Steam\'s upload page.': 'Riga copiata. Incollala solo nella pagina di caricamento di Steam.',
+  'Press Ctrl+C to copy the selected line.': 'Premi Ctrl+C per copiare la riga selezionata.',
   'Download failed. {0}': 'Download non riuscito. {0}',
   'The PNG could not be created.': 'Non è stato possibile creare il PNG.',
   'This file could not be opened. Try a JPG, PNG or WebP image.': 'Non è stato possibile aprire il file. Prova con un\'immagine JPG, PNG o WebP.'
@@ -194,6 +198,7 @@ const IT_GUIDE = `
     <a href="#guide-picture">Crea la foto profilo</a>
     <a href="#guide-artwork">Crea le immagini per la vetrina</a>
     <a href="#guide-upload">Carica le immagini su Steam</a>
+    <a href="#guide-tall">Mantieni intere le immagini alte</a>
     <a href="#guide-background">Abbina lo sfondo di Steam</a>
     <a href="#guide-help">Se qualcosa non torna</a>
   </nav>
@@ -246,6 +251,30 @@ const IT_GUIDE = `
       </ol>
     </section>
 
+    <section id="guide-tall">
+      <h3>Mantieni intere le immagini alte</h3>
+      <p>Con un caricamento normale, Steam può tagliare la parte bassa di un'immagine alta. La soluzione più sicura è ridurre l'altezza nella scheda <em>Vetrina</em> e caricare di nuovo i pezzi. Se vuoi l'altezza completa, la community di Steam usa il metodo qui sotto.</p>
+      <div class="warning">
+        <h4>Leggi prima questo</h4>
+        <ul>
+          <li><b>Non è un metodo ufficiale.</b> Valve non lo documenta. A dicembre 2026 le guide della community lo davano per funzionante, ma Steam può cambiarlo o bloccarlo in qualsiasi momento.</li>
+          <li><b>La console del browser agisce con il tuo account.</b> Il codice di qualcun altro incollato lì può rubarti l'account e gli oggetti. Usa solo la riga qui sotto e mai una che ti manda una persona, nemmeno per aiutarti.</li>
+          <li><b>Usala solo su steamcommunity.com</b>, nella pagina di caricamento che hai aperto tu da questa guida.</li>
+          <li><b>Hai dubbi? Lascia perdere.</b> Un'immagine più bassa non richiede nessun codice.</li>
+        </ul>
+      </div>
+      <ol>
+        <li><b>Prepara il caricamento.</b> Da un computer, apri la <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener">pagina di Steam per caricare le immagini</a> nel browser, non nell'app di Steam. Scrivi un titolo, scegli il file e accetta le condizioni, ma non salvare ancora.</li>
+        <li><b>Apri la console.</b> Premi F12 e seleziona la scheda <em>Console</em>.</li>
+        <li><b>Incolla questa riga</b> e premi Invio. Il browser può chiederti prima di confermare che vuoi incollare.
+          <div class="code"><code>$J('#image_width').val(1000).attr('id','');$J('#image_height').val(1).attr('id','');</code><button type="button" data-copy>Copia</button></div>
+          <p class="hint">Cosa fa: scrive 1000 e 1 nelle due caselle del modulo che contengono le dimensioni dell'immagine e impedisce alla pagina di cambiarle di nuovo. Non legge e non invia altro.</p>
+        </li>
+        <li><b>Salva</b>, poi ripeti tutti i passaggi per ogni pezzo: la riga vale solo per la pagina in cui la incolli.</li>
+        <li><b>Controlla il risultato</b> sul tuo profilo. Se l'immagine è ancora tagliata o Steam mostra un errore, non cercare altro codice: riduci l'altezza.</li>
+      </ol>
+    </section>
+
     <section id="guide-background">
       <h3>Abbina lo sfondo di Steam</h3>
       <p>I pezzi possono continuare lo sfondo del tuo profilo, così sembrano un'immagine unica. Steam accetta solo gli sfondi che possiedi lì, non le tue immagini.</p>
@@ -263,7 +292,7 @@ const IT_GUIDE = `
         <dt>I pezzi non combaciano</dt>
         <dd>Spostali con <em>Allineamento preciso</em> nella scheda Vetrina, poi scaricali e caricali di nuovo.</dd>
         <dt>Steam taglia, rimpicciolisce o rifiuta un'immagine alta</dt>
-        <dd>Riduci l'altezza nella scheda Vetrina. Alcune guide suggeriscono invece di incollare del codice nella console del browser. Evitalo: un codice che non capisci può rubarti l'account.</dd>
+        <dd>Riduci l'altezza nella scheda Vetrina, oppure leggi <a href="#guide-tall">come mantenere intere le immagini alte</a> e quali rischi comporta.</dd>
         <dt>I pezzi animati non vanno a tempo</dt>
         <dd>Ricarica una volta il tuo profilo, così partono tutti insieme. Carica sempre pezzi che arrivano dallo stesso download.</dd>
         <dt>Anche la foto profilo può muoversi?</dt>

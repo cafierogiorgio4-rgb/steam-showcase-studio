@@ -7,7 +7,7 @@
 <meta name="description" content="Drop in an image, preview it on a Steam profile and download pieces cut to fit your showcases.">
 <meta name="theme-color" content="#171a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2366c0f4' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="topbar">
@@ -78,6 +78,7 @@
     <a href="#guide-picture">Make your profile picture</a>
     <a href="#guide-artwork">Make your showcase artwork</a>
     <a href="#guide-upload">Put the artwork on Steam</a>
+    <a href="#guide-tall">Keep tall images whole</a>
     <a href="#guide-background">Match your Steam background</a>
     <a href="#guide-help">If something looks wrong</a>
   </nav>
@@ -130,6 +131,30 @@
       </ol>
     </section>
 
+    <section id="guide-tall">
+      <h3>Keep tall images whole</h3>
+      <p>With a normal upload, Steam can cut off the bottom of a tall image. The safest fix is to lower the height in the <em>Showcase</em> tab and upload the pieces again. If you want the full height, the Steam community uses the method below.</p>
+      <div class="warning">
+        <h4>Read this first</h4>
+        <ul>
+          <li><b>It is not official.</b> Valve does not document it. Community guides described it as working in December 2026, but Steam can change or block it at any time.</li>
+          <li><b>The browser console acts with your account.</b> Someone else's code pasted there can steal your account and your items. Use only the line below, and never one that a person sends you, even to help you.</li>
+          <li><b>Use it only on steamcommunity.com</b>, on the upload page you opened yourself from this guide.</li>
+          <li><b>Not sure? Skip it.</b> A lower image needs no code at all.</li>
+        </ul>
+      </div>
+      <ol>
+        <li><b>Prepare the upload.</b> On a computer, open <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener">Steam's artwork upload page</a> in your browser, not in the Steam app. Add a title, choose the file and accept the agreement, but do not save yet.</li>
+        <li><b>Open the console.</b> Press F12 and select the <em>Console</em> tab.</li>
+        <li><b>Paste this line</b> and press Enter. The browser may first ask you to confirm that you want to paste.
+          <div class="code"><code>$J('#image_width').val(1000).attr('id','');$J('#image_height').val(1).attr('id','');</code><button type="button" data-copy>Copy</button></div>
+          <p class="hint">What it does: it writes 1000 and 1 in the two boxes of the form that hold the image size, and stops the page from changing them back. It does not read or send anything else.</p>
+        </li>
+        <li><b>Save</b>, then repeat every step for each piece: the line only works on the page where you paste it.</li>
+        <li><b>Check the result</b> on your profile. If the image is still cut, or Steam shows an error, do not look for other code: lower the height instead.</li>
+      </ol>
+    </section>
+
     <section id="guide-background">
       <h3>Match your Steam background</h3>
       <p>The pieces can continue the background of your profile, so they look like one picture. Steam only accepts backgrounds you own there, not your own images.</p>
@@ -147,7 +172,7 @@
         <dt>The pieces do not line up</dt>
         <dd>Move them with <em>Fine alignment</em> in the Showcase tab, then download and upload them again.</dd>
         <dt>Steam cuts, shrinks or rejects a tall image</dt>
-        <dd>Lower the height in the Showcase tab. Some guides suggest pasting code into the browser console instead. Avoid it: code you do not understand can take over your account.</dd>
+        <dd>Lower the height in the Showcase tab, or see <a href="#guide-tall">how to keep tall images whole</a> and its risks.</dd>
         <dt>The animated pieces are out of step</dt>
         <dd>Reload your profile once, so they all start together. Always upload pieces that come from the same download.</dd>
         <dt>Can the profile picture move too?</dt>
@@ -266,6 +291,7 @@
       <section>
         <h2>Size and border</h2>
         <label>Height <output></output><input type="range" id="height" min="200" max="900" step="10" value="700"></label>
+        <p class="hint">Steam can cut tall images. <a href="#guide-tall">See what you can do</a></p>
         <label class="check"><input type="checkbox" id="border"> Colored border on each piece</label>
       </section>
       <section>
@@ -325,8 +351,8 @@
 </main>
 
 <p id="status" class="toast" role="status"></p>
-<script src="it.js?v=6"></script>
+<script src="it.js?v=7"></script>
 <script src="motion.js?v=1"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

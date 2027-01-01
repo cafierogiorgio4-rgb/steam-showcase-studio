@@ -42,7 +42,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 - Workshop showcases display Workshop items, and since December 2026 Steam's upload page saves those pieces as regular artwork instead.
 - Upload animated pieces from the same download: they share the number of frames, so they stay in step.
 - The preview is an approximation. If the pieces do not line up on your profile, use **Fine alignment**.
-- Steam may cut, shrink or reject very tall images. If that happens, lower the height.
+- Steam may cut, shrink or reject very tall images. If that happens, lower the height; the guide also covers the community's method for keeping tall images whole, and its risks.
 - Animated images are imported as a single still frame.
 
 ## Development

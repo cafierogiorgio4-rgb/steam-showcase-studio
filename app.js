@@ -1489,6 +1489,20 @@ function go(at) {
 }
 addEventListener('hashchange', route);
 
+// The guide is rewritten when the language changes, so this listens from outside it.
+$('pageGuide').addEventListener('click', async e => {
+  const button = e.target.closest('[data-copy]');
+  if (!button) return;
+  const code = button.parentElement.querySelector('code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    say(t('Line copied. Paste it only on Steam\'s upload page.'));
+  } catch {
+    getSelection().selectAllChildren(code);
+    say(t('Press Ctrl+C to copy the selected line.'));
+  }
+});
+
 /* ---------- Translating the page ---------- */
 
 // Remembers every English text once; switching language only rewrites them.
