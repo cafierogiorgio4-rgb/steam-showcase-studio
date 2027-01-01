@@ -17,12 +17,16 @@ const IT = {
   'Download profile picture': 'Scarica foto profilo',
   'Download picture': 'Scarica foto',
   'Download pieces': 'Scarica i pezzi',
+  'Download GIFs': 'Scarica le GIF',
+  'Making GIFs {0}%': 'Creo le GIF {0}%',
+  'Still pieces': 'Pezzi senza movimento',
+  'PNG': 'PNG',
   'More downloads': 'Altri download',
   'Full image': 'Immagine intera',
 
   // First screen
   'Cut your art to fit your Steam profile': 'Le tue immagini, su misura per il tuo profilo Steam',
-  'Open an image, see it on a profile, then download pieces sized for your showcases.': 'Apri un\'immagine, guardala su un profilo, poi scarica i pezzi già pronti per le tue vetrine.',
+  'Open an image, add motion if you like, and download pieces sized for your showcases.': 'Apri un\'immagine, aggiungi movimento se vuoi e scarica i pezzi già pronti per le tue vetrine.',
   'Choose image': 'Scegli immagine',
   'Or drop it anywhere on this page, or paste it with Ctrl+V.': 'Oppure trascinala in questa pagina o incollala con Ctrl+V.',
   'Make a profile picture': 'Crea una foto profilo',
@@ -96,6 +100,27 @@ const IT = {
   'To line up with your background, use the original Steam file and keep zoom at 1×.': 'Per allineare i pezzi allo sfondo, usa il file originale di Steam e lascia lo zoom a 1×.',
   'Drag the preview to reposition the image.': 'Trascina l\'anteprima per spostare l\'immagine.',
 
+  // Moving effects
+  'Motion': 'Movimento',
+  'Moving effect': 'Effetto in movimento',
+  'None': 'Nessuno',
+  'Snow': 'Neve',
+  'Rain': 'Pioggia',
+  'Petals': 'Petali',
+  'Embers': 'Scintille',
+  'Stars': 'Stelle',
+  'Light sweep': 'Riflesso',
+  'Glitch': 'Glitch',
+  'Border light': 'Contorno',
+  'With an effect, the pieces download as GIF files that fit Steam\'s 5 MB limit.': 'Con un effetto, i pezzi si scaricano come GIF entro il limite di 5 MB di Steam.',
+  'Adjust the effect': 'Regola l\'effetto',
+  'Amount': 'Quantità',
+  'Speed': 'Velocità',
+  'Color': 'Colore',
+  'Pause preview': 'Ferma anteprima',
+  'Play preview': 'Avvia anteprima',
+  'Steam\'s upload page no longer accepts them for the Workshop showcase.': 'La pagina di caricamento di Steam non li accetta più per la vetrina del Workshop.',
+
   // Palettes
   'Sunset': 'Tramonto',
   'Boreal': 'Boreale',
@@ -149,6 +174,8 @@ const IT = {
   // Messages
   'Download started.': 'Download avviato.',
   'See how to put it on Steam': 'Scopri come metterlo su Steam',
+  'Download started. The largest GIF is {0} MB.': 'Download avviato. La GIF più grande pesa {0} MB.',
+  'The pieces are too heavy for Steam. Lower the height or the amount of motion.': 'I pezzi sono troppo pesanti per Steam. Riduci l\'altezza o la quantità dell\'effetto.',
   'Download failed. {0}': 'Download non riuscito. {0}',
   'The PNG could not be created.': 'Non è stato possibile creare il PNG.',
   'This file could not be opened. Try a JPG, PNG or WebP image.': 'Non è stato possibile aprire il file. Prova con un\'immagine JPG, PNG o WebP.'
@@ -203,7 +230,8 @@ const IT_GUIDE = `
           </div>
         </li>
         <li><b>Personalizzala.</b> Parti da un'idea già pronta, poi regola altezza, testo ed effetti. Trascina l'anteprima per spostare l'immagine.</li>
-        <li><b>Scarica i pezzi.</b> Premi <em>Scarica i pezzi</em>. Se sono due o più arrivano in un file ZIP: estrailo prima di continuare.</li>
+        <li><b>Aggiungi movimento, se vuoi.</b> Nella scheda <em>Movimento</em>, scegli un effetto e regola quantità e velocità. I pezzi diventano GIF, abbastanza leggere per Steam.</li>
+        <li><b>Scarica i pezzi.</b> Premi <em>Scarica i pezzi</em>, o <em>Scarica le GIF</em> se sono in movimento. Se sono due o più arrivano in un file ZIP: estrailo prima di continuare.</li>
       </ol>
     </section>
 
@@ -213,7 +241,7 @@ const IT_GUIDE = `
         <li><b>Apri la pagina di caricamento.</b> Vai alla <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener">pagina di Steam per caricare le immagini</a> e accedi, se richiesto.</li>
         <li><b>Carica ogni pezzo.</b> Scrivi un titolo, scegli il file, conferma di avere il diritto di usarlo e salva. Ripeti per ogni pezzo e lascia la visibilità su pubblica.</li>
         <li><b>Aggiungi la vetrina.</b> Apri <a href="https://steamcommunity.com/my/edit/showcases" target="_blank" rel="noopener">le impostazioni delle vetrine</a> e seleziona <em>Vetrina immagini</em> o <em>Vetrina delle immagini in evidenza</em>, cioè lo stesso tipo scelto qui.</li>
-        <li><b>Posiziona i pezzi.</b> Nella Vetrina immagini, metti <em>center.png</em> nello spazio grande e <em>side.png</em> nel primo spazio piccolo. Nella vetrina in evidenza c'è un solo spazio.</li>
+        <li><b>Posiziona i pezzi.</b> Nella Vetrina immagini, metti il file <em>center</em> nello spazio grande e il file <em>side</em> nel primo spazio piccolo. Nella vetrina in evidenza c'è un solo spazio.</li>
         <li><b>Salva</b> e apri il tuo profilo per vedere il risultato.</li>
       </ol>
     </section>
@@ -234,12 +262,16 @@ const IT_GUIDE = `
       <dl>
         <dt>I pezzi non combaciano</dt>
         <dd>Spostali con <em>Allineamento preciso</em> nella scheda Vetrina, poi scaricali e caricali di nuovo.</dd>
-        <dt>Steam rimpicciolisce o rifiuta un'immagine alta</dt>
+        <dt>Steam taglia, rimpicciolisce o rifiuta un'immagine alta</dt>
         <dd>Riduci l'altezza nella scheda Vetrina. Alcune guide suggeriscono invece di incollare del codice nella console del browser. Evitalo: un codice che non capisci può rubarti l'account.</dd>
+        <dt>I pezzi animati non vanno a tempo</dt>
+        <dd>Ricarica una volta il tuo profilo, così partono tutti insieme. Carica sempre pezzi che arrivano dallo stesso download.</dd>
+        <dt>Anche la foto profilo può muoversi?</dt>
+        <dd>Non con un tuo file. Su Steam gli avatar animati si prendono solo dal Negozio dei punti.</dd>
         <dt>Non c'è nessuna vetrina da selezionare</dt>
         <dd>Il tuo account deve essere almeno di livello 10.</dd>
         <dt>I pezzi per il Workshop non si possono selezionare</dt>
-        <dd>La vetrina del Workshop mostra solo oggetti del Workshop, quindi quei pezzi non si possono caricare come immagini.</dd>
+        <dd>La vetrina del Workshop mostra solo oggetti del Workshop e da dicembre 2026 la pagina di caricamento di Steam salva questi pezzi come normali immagini. Scegli invece Immagini o In evidenza.</dd>
       </dl>
       <p class="hint">Ogni tanto Steam cambia le sue pagine, quindi un nome o un pulsante può essere leggermente diverso da questa guida.</p>
     </section>

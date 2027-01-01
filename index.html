@@ -7,7 +7,7 @@
 <meta name="description" content="Drop in an image, preview it on a Steam profile and download pieces cut to fit your showcases.">
 <meta name="theme-color" content="#171a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2366c0f4' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="topbar">
@@ -31,6 +31,7 @@
     <details id="more" class="more">
       <summary aria-label="More downloads"><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="menu">
+        <button type="button" id="saveStill">Still pieces <span>PNG</span></button>
         <button type="button" id="saveArt">Full image <span>1920 × 1200</span></button>
         <button type="button" id="saveAvatar">Profile picture <span>184 × 184</span></button>
       </div>
@@ -45,7 +46,7 @@
   <div id="mock" class="mock"></div>
   <section class="pitch">
     <h2>Cut your art to fit your Steam profile</h2>
-    <p>Open an image, see it on a profile, then download pieces sized for your showcases.</p>
+    <p>Open an image, add motion if you like, and download pieces sized for your showcases.</p>
     <div class="start">
       <button type="button" id="chooseHome" class="go big">Choose image</button>
       <p>Or drop it anywhere on this page, or paste it with Ctrl+V.</p>
@@ -113,7 +114,8 @@
           </div>
         </li>
         <li><b>Make it yours.</b> Start from a ready-made idea, then adjust the height, text and effects. Drag the preview to reposition your image.</li>
-        <li><b>Download the pieces.</b> Select <em>Download pieces</em>. Two or more pieces arrive in a ZIP file: extract it before you continue.</li>
+        <li><b>Add motion, if you like.</b> In the <em>Motion</em> tab, pick an effect and set its amount and speed. The pieces become GIF files, light enough for Steam.</li>
+        <li><b>Download the pieces.</b> Select <em>Download pieces</em>, or <em>Download GIFs</em> if they move. Two or more pieces arrive in a ZIP file: extract it before you continue.</li>
       </ol>
     </section>
 
@@ -123,7 +125,7 @@
         <li><b>Open the upload page.</b> Go to <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener">Steam's artwork upload page</a> and sign in if asked.</li>
         <li><b>Upload each piece.</b> Add a title, choose the file, confirm that you have the right to use it, and save. Repeat for every piece, and keep the visibility on public.</li>
         <li><b>Add the showcase.</b> Open <a href="https://steamcommunity.com/my/edit/showcases" target="_blank" rel="noopener">your showcase settings</a> and select <em>Artwork Showcase</em> or <em>Featured Artwork Showcase</em>, the same type you chose here.</li>
-        <li><b>Place the pieces.</b> For Artwork, put <em>center.png</em> in the large slot and <em>side.png</em> in the first small slot. For Featured, there is only one slot.</li>
+        <li><b>Place the pieces.</b> For Artwork, put the <em>center</em> file in the large slot and the <em>side</em> file in the first small slot. For Featured, there is only one slot.</li>
         <li><b>Save</b> and open your profile to see the result.</li>
       </ol>
     </section>
@@ -144,12 +146,16 @@
       <dl>
         <dt>The pieces do not line up</dt>
         <dd>Move them with <em>Fine alignment</em> in the Showcase tab, then download and upload them again.</dd>
-        <dt>Steam shrinks or rejects a tall image</dt>
+        <dt>Steam cuts, shrinks or rejects a tall image</dt>
         <dd>Lower the height in the Showcase tab. Some guides suggest pasting code into the browser console instead. Avoid it: code you do not understand can take over your account.</dd>
+        <dt>The animated pieces are out of step</dt>
+        <dd>Reload your profile once, so they all start together. Always upload pieces that come from the same download.</dd>
+        <dt>Can the profile picture move too?</dt>
+        <dd>Not with your own file. On Steam, animated avatars only come from the Points Shop.</dd>
         <dt>There is no showcase to select</dt>
         <dd>Your account needs to be level 10 or higher.</dd>
         <dt>Workshop pieces cannot be selected</dt>
-        <dd>A Workshop showcase only displays Workshop items, so those pieces cannot be uploaded as artwork.</dd>
+        <dd>A Workshop showcase only displays Workshop items, and since December 2026 Steam's upload page saves these pieces as normal artwork. Choose Artwork or Featured instead.</dd>
       </dl>
       <p class="hint">Steam changes its pages from time to time, so a name or a button may differ slightly from this guide.</p>
     </section>
@@ -221,6 +227,7 @@
       <button type="button" role="tab" id="tab-showcase" aria-controls="pane-showcase" aria-selected="false" tabindex="-1">Showcase</button>
       <button type="button" role="tab" id="tab-text" aria-controls="pane-text" aria-selected="false" tabindex="-1">Text</button>
       <button type="button" role="tab" id="tab-effects" aria-controls="pane-effects" aria-selected="false" tabindex="-1">Effects</button>
+      <button type="button" role="tab" id="tab-motion" aria-controls="pane-motion" aria-selected="false" tabindex="-1">Motion</button>
     </div>
 
     <div class="pane" role="tabpanel" id="pane-image" aria-labelledby="tab-image">
@@ -298,12 +305,28 @@
       </section>
     </div>
 
+    <div class="pane" role="tabpanel" id="pane-motion" aria-labelledby="tab-motion" hidden>
+      <section>
+        <h2>Moving effect</h2>
+        <div id="motions" class="styles"></div>
+        <p class="hint">With an effect, the pieces download as GIF files that fit Steam's 5 MB limit.</p>
+      </section>
+      <section id="motionControls">
+        <h2>Adjust the effect</h2>
+        <label id="motionAmountRow">Amount <output></output><input type="range" id="motionAmount" min="10" max="100" value="50"></label>
+        <label>Speed <output></output><input type="range" id="motionSpeed" min="1" max="5" value="3"></label>
+        <label class="row" id="motionColorRow">Color <input type="color" id="motionColor"></label>
+        <button type="button" id="motionPause" class="wide"></button>
+      </section>
+    </div>
+
     <p class="legal">Not sure how to upload the pieces? <a href="#guide-upload">Follow the guide</a>. Your images never leave your computer. Not affiliated with Valve.</p>
   </aside>
 </main>
 
 <p id="status" class="toast" role="status"></p>
-<script src="it.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="it.js?v=6"></script>
+<script src="motion.js?v=1"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

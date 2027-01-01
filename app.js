@@ -351,6 +351,11 @@ const grainTile = makeCanvas(256, 256);
 
 const num = id => Number($(id).value);
 
+const motion = { key: 'none', color: null, paused: calm.matches, playing: false, shown: -1 };
+let exporting = false;     // while the GIF files are being made
+let still = false;         // while the thumbnails are being drawn
+let finalVersion = 0;
+
 /* ---------- Compositing ---------- */
 
 function renderArt() {
@@ -409,6 +414,7 @@ function renderFinal() {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
+  finalVersion++;
 }
 
 // w = width shown on the profile; out = width of the exported file.
@@ -431,7 +437,9 @@ function showcase() {
   return { x: a.x, y: a.y, w: b.x + b.w - a.x, h: a.h };
 }
 
-function drawPiece(ctx, p, dx, dy, scale, all) {
+// at = moment of the moving effect, or null for a still piece. from = a copy of the
+// final picture that starts at left, top.
+function drawPiece(ctx, p, dx, dy, scale, all, { at = null, from = final, left = 0, top = 0 } = {}) {
   ctx.save();
   ctx.translate(dx, dy);
   ctx.scale(scale, scale);
@@ -439,7 +447,18 @@ function drawPiece(ctx, p, dx, dy, scale, all) {
   ctx.rect(0, 0, p.w, p.h);
   ctx.clip();
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(final, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
+  ctx.drawImage(from, p.x - left, p.y - top, p.w, p.h, 0, 0, p.w, p.h);
+  if (at !== null) {
+    const box = showcase();
+    ctx.save();
+    ctx.translate(-p.x, -p.y);
+    drawMotion(ctx, motion.key, box, at, {
+      amount: num('motionAmount') / 100,
+      color: hex(motionColor()),
+      paint: () => ctx.drawImage(from, box.x - left, box.y - top, box.w, box.h, box.x, box.y, box.w, box.h)
+    });
+    ctx.restore();
+  }
 
   const text = $('text').value.trim();
   if (text) {
@@ -516,11 +535,11 @@ const FRAMES = {
   }]
 };
 
-function avatarColor() {
-  if (av.color) return av.color;
-  const auto = av.image ? av.accent : state.image ? state.accent : state.colors[3];
-  if (auto[0] === '#') return auto;
-  return '#' + auto.match(/\d+/g).slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('');
+const artColor = () => toHex(state.image ? state.accent : state.colors[3]);
+const avatarColor = () => av.color || (av.image ? toHex(av.accent) : artColor());
+function toHex(color) {
+  if (color[0] === '#') return color;
+  return '#' + color.match(/\d+/g).slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('');
 }
 
 // The square of the source picture that ends up in the profile picture.
@@ -633,6 +652,61 @@ function slidePieces() {
   requestAnimationFrame(step);
 }
 
+/* ---------- Moving preview ---------- */
+// Plays the same frames, at the same pace, that end up in the GIF files.
+
+function motionColor(key = motion.key) {
+  const own = MOTIONS[key][1];
+  return (key === motion.key && motion.color) || (own === 'auto' ? artColor() : own || '#ffffff');
+}
+function frameNow() {
+  if (motion.paused) return 18;
+  return Math.floor(performance.now() / (SPEEDS[num('motionSpeed') - 1] * 10)) % FRAMES_PER_LOOP;
+}
+const momentNow = () => (still || motion.key === 'none' ? null : frameNow() / FRAMES_PER_LOOP);
+
+const thumbs = { base: makeCanvas(200, 125), version: -1 };
+function drawMotionThumbs() {
+  const box = { x: 0, y: 0, w: 400, h: 250 };
+  if (thumbs.version !== finalVersion) {
+    thumbs.version = finalVersion;
+    const s = showcase(), w = Math.min(s.w, s.h * 1.6), h = w / 1.6, g = thumbs.base.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(final, s.x + (s.w - w) / 2, s.y + (s.h - h) * 0.35, w, h, 0, 0, 200, 125);
+  }
+  Object.keys(MOTIONS).forEach((key, i) => {
+    const ctx = $('motions').children[i].firstChild.getContext('2d');
+    ctx.drawImage(thumbs.base, 0, 0);
+    if (key === 'none') return;
+    ctx.save();
+    ctx.scale(0.5, 0.5);
+    drawMotion(ctx, key, box, frameNow() / FRAMES_PER_LOOP, {
+      amount: 0.8, color: hex(motionColor(key)), scale: 1.6, paint: () => ctx.drawImage(thumbs.base, 0, 0, 400, 250)
+    });
+    ctx.restore();
+  });
+}
+
+function playMotion() {
+  if (motion.playing) return;
+  motion.playing = true;
+  requestAnimationFrame(() => {
+    motion.playing = false;
+    const choosing = !$('pane-motion').hidden;
+    if (state.page !== 'editor' || state.mode !== 'showcase' || exporting || motion.paused || (motion.key === 'none' && !choosing)) return;
+    const frame = frameNow();
+    if (frame !== motion.shown) {
+      motion.shown = frame;
+      if (motion.key !== 'none' && state.view === 'profile' && slid() === 1) {
+        const ctx = $('stage').getContext('2d'), all = pieces();
+        all.forEach(p => drawPiece(ctx, p, p.x, p.y, 1, all, { at: momentNow() }));
+      }
+      if (choosing) drawMotionThumbs();
+    }
+    playMotion();
+  });
+}
+
 function drawStage() {
   const left = frameStage(), ctx = $('stage').getContext('2d');
   // Effects only touch the pieces: a real Steam background stays as it is.
@@ -670,12 +744,12 @@ function drawStage() {
   });
 
   showcaseBox(ctx, first.x - 8, first.y - 42, 652, first.h + 54, TITLES[$('layout').value]);
-  const away = (1 - slid()) * first.h * 0.6;
+  const away = (1 - slid()) * first.h * 0.6, at = momentNow();
   ctx.save();
   ctx.beginPath();
   ctx.rect(first.x - 8, first.y - 8, 652, first.h + 20);
   ctx.clip();
-  all.forEach((p, i) => drawPiece(ctx, p, p.x, p.y + (i % 2 ? away : -away), 1, all));
+  all.forEach((p, i) => drawPiece(ctx, p, p.x, p.y + (i % 2 ? away : -away), 1, all, { at }));
   ctx.restore();
   return left;
 }
@@ -706,6 +780,7 @@ function renderIdeas() {
   const { panX, panY, view } = state, sliding = slideStart;
   state.view = 'profile';
   slideStart = -1e9;
+  still = true;
   IDEAS.forEach(([, set], i) => {
     setControls(set);
     if (state.image) renderArt();
@@ -719,6 +794,7 @@ function renderIdeas() {
   setControls(before);
   state.view = view;
   slideStart = sliding;
+  still = false;
   if (state.image) renderArt();
   renderFinal();
   drawStage();
@@ -772,7 +848,7 @@ function paintMood() {
   ctx.drawImage(state.mode === 'avatar' ? avatarCrop().src : final, 0, 0, 48, 30);
 }
 
-const UNITS = { zoom: '×', avZoom: '×', avBright: '%', avSat: '%', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%' };
+const UNITS = { zoom: '×', avZoom: '×', avBright: '%', avSat: '%', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%', motionAmount: '%', motionSpeed: ' / 5' };
 
 function syncUi() {
   const editing = state.page === 'editor', avatar = state.mode === 'avatar';
@@ -797,6 +873,17 @@ function syncUi() {
   [...$('frames').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.frame === av.frame));
   document.querySelectorAll('[data-nick]').forEach(n => { n.textContent = $('text').value.trim() || t('Your nickname'); });
   [...$('ideas').children].forEach((b, i) => b.setAttribute('aria-pressed', state.idea === i));
+  const moves = motion.key !== 'none';
+  [...$('motions').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.motion === motion.key));
+  $('motionControls').hidden = $('saveStill').hidden = !moves;
+  $('motionColorRow').hidden = !MOTIONS[motion.key][1];
+  $('motionColor').value = motionColor();
+  $('motionPause').textContent = t(motion.paused ? 'Play preview' : 'Pause preview');
+  if (!exporting) $('savePieces').firstChild.data = t(moves ? 'Download GIFs' : 'Download pieces');
+  if (editing && !avatar) {
+    if (!$('pane-motion').hidden) drawMotionThumbs();
+    playMotion();
+  }
   $('bgRow').hidden = !state.image;
   document.querySelectorAll('.panel input[type=range]').forEach(i => {
     i.closest('label').querySelector('output').textContent = i.value + (UNITS[i.id] || ' px');
@@ -806,7 +893,7 @@ function syncUi() {
   const all = pieces(), size = p => `${p.out} × ${Math.round(p.h * p.out / p.w)} px`;
   $('sizes').textContent = all.length === 1 ? t('You get one piece, {0}.', size(all[0]))
     : all.length === 2 ? t('You get two pieces, {0} and {1}.', size(all[0]), size(all[1]))
-    : t('You get five pieces, {0} each.', size(all[0]));
+    : `${t('You get five pieces, {0} each.', size(all[0]))} ${t('Steam\'s upload page no longer accepts them for the Workshop showcase.')}`;
   document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', state.started && !state.image && b.dataset.style === state.style));
   document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', PALETTES[b.dataset.palette][1].join() === state.colors.join()));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
@@ -893,23 +980,57 @@ async function report(job, done, link, href) {
   $('more').open = false;
   try {
     await job();
-    say(t(done), link && t(link), href);
+    say(typeof done === 'function' ? done() : t(done), link && t(link), href);
   } catch (e) {
     say(t('Download failed. {0}', e.message));
   }
 }
 
-$('savePieces').onclick = () => {
+// One file as it is, several in a ZIP.
+function savePieces(files, type) {
+  if (files.length === 1) return saveBlob(new Blob([files[0].bytes], { type }), files[0].name);
+  saveBlob(zip(files), 'showcase-pieces.zip');
+}
+const UPLOAD_HELP = ['See how to put it on Steam', '#guide-upload'];
+
+const saveStill = () => report(async () => {
   const all = pieces();
-  report(async () => {
-    if (all.length === 1) return save(pieceCanvas(all[0], all), all[0].name);
-    const files = await Promise.all(all.map(async p => ({
-      name: `${p.name}.png`,
-      bytes: new Uint8Array(await (await toBlob(pieceCanvas(p, all))).arrayBuffer())
-    })));
-    saveBlob(zip(files), 'showcase-pieces.zip');
-  }, 'Download started.', 'See how to put it on Steam', '#guide-upload');
-};
+  savePieces(await Promise.all(all.map(async p => ({
+    name: `${p.name}.png`,
+    bytes: new Uint8Array(await (await toBlob(pieceCanvas(p, all))).arrayBuffer())
+  }))), 'image/png');
+}, 'Download started.', ...UPLOAD_HELP);
+
+async function saveMoving() {
+  if (exporting) return;
+  const all = pieces(), box = showcase(), button = $('savePieces');
+  const from = makeCanvas(box.w, box.h);
+  from.getContext('2d', { willReadFrequently: true }).drawImage(final, -box.x, -box.y);
+  const progress = v => {
+    button.firstChild.data = t('Making GIFs {0}%', Math.round(v * 100));
+    button.style.setProperty('--done', `${v * 100}%`);
+  };
+  let largest = 0;
+  // Nothing may change until every frame is drawn.
+  exporting = button.disabled = $('editor').inert = true;
+  button.classList.add('busy');
+  progress(0);
+  say('');
+  await report(async () => {
+    const files = await makeGifs(all.map(p => ({
+      width: p.out,
+      height: Math.round(p.h * p.out / p.w),
+      draw: (ctx, at) => drawPiece(ctx, p, 0, 0, p.out / p.w, all, { at, from, left: box.x, top: box.y })
+    })), SPEEDS[num('motionSpeed') - 1], progress);
+    largest = Math.max(...files.map(f => f.length));
+    savePieces(files.map((bytes, i) => ({ name: `${all[i].name}.gif`, bytes })), 'image/gif');
+  }, () => t('Download started. The largest GIF is {0} MB.', (largest / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 })), ...UPLOAD_HELP);
+  exporting = button.disabled = $('editor').inert = false;
+  button.classList.remove('busy');
+  syncUi();
+}
+$('savePieces').onclick = () => (motion.key === 'none' ? saveStill() : saveMoving());
+$('saveStill').onclick = saveStill;
 $('saveArt').onclick = () => report(() => save(final, 'full-image'), 'Download started.');
 $('saveAvatar').onclick = $('saveAvatarMain').onclick = () => report(() => save(avatarCanvas(), 'profile-picture'), 'Download started.', 'See how to put it on Steam', '#guide-picture');
 
@@ -922,6 +1043,7 @@ const SCENE_PALETTE = { mountains: 0, nebula: 4, synthwave: 0, aurora: 1, waves:
 const scenes = {};
 
 function pickScene(key) {
+  if (exporting) return;
   state.image = null;
   if (!av.image) centerAvatar();
   $('file').value = '';
@@ -951,10 +1073,10 @@ for (const [key, [label]] of Object.entries(STYLES)) {
 const MOCK = {
   w: 660, h: 520, top: 184, tall: 312,
   artwork: [[23, 506], [537, 100]],
-  featured: [[15, 630]],
-  workshop: [0, 1, 2, 3, 4].map(i => [17 + i * 126, 122])
+  featured: [[15, 630]]
 };
-const SCENE_LAYOUT = { mountains: 'artwork', nebula: 'featured', synthwave: 'workshop', aurora: 'artwork', waves: 'featured', city: 'workshop' };
+const SCENE_LAYOUT = { mountains: 'artwork', nebula: 'featured', synthwave: 'artwork', aurora: 'artwork', waves: 'featured', city: 'featured' };
+const SCENE_MOTION = { mountains: 'petals', nebula: 'stars', synthwave: 'border', aurora: 'snow', waves: 'rain', city: 'embers' };
 const LONG_AGO = -1e9;
 const hero = { key: 'synthwave', before: null, changed: LONG_AGO, born: LONG_AGO, x: 0, y: 0, toX: 0, toY: 0, queued: false };
 
@@ -1029,6 +1151,7 @@ function drawHero() {
   levelAndEdit(ctx, 498, 52);
   showcaseBox(ctx, 7, 142, 646, 366, TITLES[SCENE_LAYOUT[hero.key]]);
 
+  const paused = $('scenes').classList.contains('paused');
   const pieces = (s, open) => MOCK[SCENE_LAYOUT[s === scene ? hero.key : hero.before]].forEach(([x, wide], i) => {
     const tall = MOCK.tall * open(i);
     if (!tall) return;
@@ -1038,6 +1161,12 @@ function drawHero() {
     ctx.rect(x, i % 2 ? MOCK.top + MOCK.tall - tall : MOCK.top, wide, tall);
     ctx.clip();
     ctx.drawImage(s, (sx - px) / k, (sy - py) / k, sw / k, sh / k);
+    if (s === scene && !calm.matches) {
+      const key = SCENE_MOTION[hero.key], own = MOTIONS[key][1], row = MOCK[SCENE_LAYOUT[hero.key]], end = row[row.length - 1];
+      drawMotion(ctx, key, { x: row[0][0], y: MOCK.top, w: end[0] + end[1] - row[0][0], h: MOCK.tall }, paused ? 0.3 : now / 1600 % 1, {
+        amount: 0.6, color: hex(own === 'auto' ? PALETTES[SCENE_PALETTE[hero.key]][1][3] : own)
+      });
+    }
     ctx.restore();
   });
   if (old) {
@@ -1049,6 +1178,7 @@ function drawHero() {
   ctx.restore();
 
   if (since < 1000 || now - hero.born < 1400 || Math.hypot(hero.toX - hero.x, hero.toY - hero.y) > 0.1) requestHero();
+  else if (!calm.matches && !paused) setTimeout(requestHero, 38);
 }
 
 function showScene(key) {
@@ -1071,6 +1201,7 @@ $('scenes').addEventListener('animationend', nextScene);
 $('pause').onclick = () => {
   const paused = $('scenes').classList.toggle('paused');
   $('pause').setAttribute('aria-pressed', paused);
+  requestHero();
 };
 $('empty').addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || calm.matches) return;
@@ -1131,6 +1262,17 @@ IDEAS.forEach(([name, set], i) => {
   $('ideas').append(b);
 });
 
+for (const [key, [name]] of Object.entries(MOTIONS)) {
+  const b = Object.assign(document.createElement('button'), { type: 'button' });
+  b.dataset.motion = key;
+  b.append(makeCanvas(200, 125), caption(name));
+  b.onclick = () => { motion.key = key; motion.color = null; update(); };
+  $('motions').append(b);
+}
+['motionAmount', 'motionSpeed'].forEach(id => $(id).addEventListener('input', () => update()));
+$('motionColor').addEventListener('input', () => { motion.color = $('motionColor').value; update(); });
+$('motionPause').onclick = () => { motion.paused = !motion.paused; update(); };
+
 document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { state.view = b.dataset.view; update(); }; });
 $('shuffle').onclick = () => { state.seed = Math.floor(Math.random() * 1e9); update('art'); refreshIdeas(); };
 // With an uploaded image, changing the showcase also changes the framing.
@@ -1158,6 +1300,7 @@ function openTab(tab) {
     t.tabIndex = t === tab ? 0 : -1;
     $(t.getAttribute('aria-controls')).hidden = t !== tab;
   });
+  syncUi();
 }
 tabs.forEach((tab, i) => {
   tab.onclick = () => openTab(tab);
@@ -1209,7 +1352,7 @@ $('reset').onclick = () => {
 
 let loadId = 0;
 async function loadImage(file) {
-  if (!file) return;
+  if (!file || exporting) return;
   const id = ++loadId, forAvatar = state.page === 'editor' && state.mode === 'avatar';
   try {
     const bitmap = await createImageBitmap(file);

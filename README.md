@@ -4,7 +4,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 **[Open Showcase Studio](https://cafierogiorgio4-rgb.github.io/steam-showcase-studio/)**
 
-![Showcase Studio first screen: a Steam profile whose five pieces continue the scene behind it](docs/screenshot.png)
+![Showcase Studio first screen: a Steam profile whose showcase continues the scene behind it](docs/screenshot.png)
 
 ## Features
 
@@ -15,6 +15,7 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 - **Profile picture.** Crop your artwork or a separate image, add a frame and check it at every size Steam uses.
 - **Step-by-step guide.** Instructions for making and uploading everything, inside the app.
 - **English and Italian.** The app follows the browser's language, and a switch in the top bar changes it.
+- **Motion.** Add snow, rain, petals, embers, stars, a light sweep, glitches or a border light, and download the pieces as GIF files that loop and fit Steam's 5 MB limit.
 - **Finishing touches.** Zoom, flip, text, borders, blur, vignette and grain.
 - **Ready to upload.** Export the pieces, the full image (1920 × 1200) and the profile picture (184 × 184) as PNG.
 
@@ -38,14 +39,15 @@ Drop in an image, see how it would look on a Steam profile, and download pieces 
 
 - **Steam does not accept custom profile backgrounds.** Only backgrounds obtained on Steam can be used. For a seamless look, load the original image of your background and tick **This is my Steam background**.
 - Profile showcases unlock at Steam level 10.
-- Workshop showcases display Workshop items, so those pieces cannot be uploaded as regular artwork.
+- Workshop showcases display Workshop items, and since December 2026 Steam's upload page saves those pieces as regular artwork instead.
+- Upload animated pieces from the same download: they share the number of frames, so they stay in step.
 - The preview is an approximation. If the pieces do not line up on your profile, use **Fine alignment**.
-- Steam may shrink or reject very tall images. If that happens, lower the height.
+- Steam may cut, shrink or reject very tall images. If that happens, lower the height.
 - Animated images are imported as a single still frame.
 
 ## Development
 
-Plain HTML, CSS and JavaScript, with no dependencies or build step. Everything lives in `index.html`, `style.css` and `app.js`; the Italian texts are in `it.js`.
+Plain HTML, CSS and JavaScript, with no dependencies or build step. Everything lives in `index.html`, `style.css` and `app.js`; the moving effects and the GIF writer are in `motion.js`, the Italian texts in `it.js`.
 
 ---
 

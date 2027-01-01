@@ -46,6 +46,9 @@ button:hover { background: #4a9fd0; color: #fff; }
 
 .go { background: linear-gradient(90deg, #557f18, #41660f); color: #fff; font-weight: 600; }
 .go:hover { background: linear-gradient(90deg, #648f22, #4b7414); }
+/* Fills up while the GIF files are being made. */
+.go.busy { background: linear-gradient(90deg, #6a9a22 var(--done, 0%), #2c3f14 var(--done, 0%)); cursor: progress; font-variant-numeric: tabular-nums; }
+.editor[inert] { opacity: .6; }
 .go.big { min-height: 52px; width: 100%; font-size: 18px; }
 
 label { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; }
@@ -258,10 +261,10 @@ canvas.draggable:active { cursor: grabbing; }
   top: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(5, auto);
   background: var(--bar);
 }
-.tabs button { min-height: 48px; padding: 0 6px; background: none; color: var(--muted); border-radius: 0; box-shadow: inset 0 -3px transparent; }
+.tabs button { min-height: 48px; padding: 0 4px; font-size: 14px; background: none; color: var(--muted); border-radius: 0; box-shadow: inset 0 -3px transparent; }
 .tabs button:hover { color: #fff; }
 .tabs button[aria-selected=true] { color: var(--blue); box-shadow: inset 0 -3px var(--blue); }
 .tabs button:focus-visible { outline-offset: -3px; }
@@ -571,4 +574,5 @@ label.row > input[type=color] { width: 72px; height: 36px; padding: 3px; backgro
   .nav { width: calc(100% + 24px); margin: 0 -12px; gap: 0; }
   .nav a { padding: 3px 9px 0; font-size: 13px; }
   .under .hint { display: none; }
+  .tabs { overflow-x: auto; }
 }
