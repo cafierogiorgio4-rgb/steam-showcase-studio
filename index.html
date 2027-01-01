@@ -7,7 +7,7 @@
 <meta name="description" content="Drop in an image, preview it on a Steam profile and download pieces cut to fit your showcases.">
 <meta name="theme-color" content="#171a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2366c0f4' d='M3 3h19v26H3zM25 3h4v26h-4z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -41,21 +41,25 @@
 <input type="file" id="file" class="offscreen" accept="image/*" tabindex="-1" aria-hidden="true">
 
 <main id="empty" class="home">
-  <section class="capsule">
-    <div id="cut" class="cut" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
-    <div class="pitch">
-      <h2>Cut your art to fit your Steam profile</h2>
-      <p>Open an image, see it on a profile, then download pieces sized for your showcases.</p>
-      <div class="start">
-        <button type="button" id="chooseHome" class="go big">Choose image</button>
-        <p>Or drop it anywhere on this page, or paste it with Ctrl+V.</p>
-        <a href="#avatar" class="second">Make a profile picture</a>
-        <a href="#guide">Read the step-by-step guide</a>
-      </div>
+  <canvas id="hero" class="hero" aria-hidden="true"></canvas>
+  <div id="mock" class="mock"></div>
+  <section class="pitch">
+    <h2>Cut your art to fit your Steam profile</h2>
+    <p>Open an image, see it on a profile, then download pieces sized for your showcases.</p>
+    <div class="start">
+      <button type="button" id="chooseHome" class="go big">Choose image</button>
+      <p>Or drop it anywhere on this page, or paste it with Ctrl+V.</p>
+      <a href="#avatar" class="second">Make a profile picture</a>
+      <a href="#guide">Read the step-by-step guide</a>
     </div>
   </section>
   <section class="shelf">
-    <h2>No image? Start from a scene</h2>
+    <div class="shelf-head">
+      <h2>No image? Start from a scene</h2>
+      <button type="button" id="pause" class="pause" aria-pressed="false" aria-label="Pause the scenes">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="stop" d="M1 0h3v12H1zM8 0h3v12H8z"/><path class="play" d="M1 0l11 6-11 6z"/></svg>
+      </button>
+    </div>
     <div id="scenes" class="scenes"></div>
   </section>
   <p class="legal">Your images never leave your computer. Independent project, not affiliated with Valve.</p>
@@ -153,6 +157,7 @@
 </main>
 
 <main id="editor" class="editor" hidden>
+  <canvas id="mood" class="mood" width="48" height="30" aria-hidden="true"></canvas>
   <div id="ideas" class="ideas" role="group" aria-label="Ready-made ideas"></div>
 
   <div class="stage" id="stageShowcase">
@@ -298,7 +303,7 @@
 </main>
 
 <p id="status" class="toast" role="status"></p>
-<script src="it.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="it.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

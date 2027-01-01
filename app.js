@@ -66,6 +66,8 @@ const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const css = (c, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = v => 1 - (1 - clamp(v)) ** 3;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function ramp(cols, t) {
   t = clamp(t) * (cols.length - 1);
@@ -339,7 +341,7 @@ const art = makeCanvas(W, H);    // drawing or photo, before effects
 const final = makeCanvas(W, H);  // with effects applied
 const grainTile = makeCanvas(256, 256);
 {
-  const g = grainTile.getContext('2d'), d = g.createImageData(256, 256), r = rng(1);
+  const g = grainTile.getContext('2d', { willReadFrequently: true }), d = g.createImageData(256, 256), r = rng(1);
   for (let i = 0; i < d.data.length; i += 4) {
     d.data[i] = d.data[i + 1] = d.data[i + 2] = r() * 255;
     d.data[i + 3] = 255;
@@ -584,6 +586,53 @@ function frameStage() {
 const UI_FONT = '"Motiva Sans", "Segoe UI", Arial, sans-serif';
 const TITLES = { artwork: 'Artwork Showcase', featured: 'Featured Artwork Showcase', workshop: 'Workshop Showcase' };
 
+function label(ctx, text, x, y, size, color, weight = 400) {
+  ctx.font = `${weight} ${size}px ${UI_FONT}`;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+// Level 10 is where showcases unlock.
+function levelAndEdit(ctx, x, y) {
+  label(ctx, t('Level'), x, y, 28, '#ffffff', 300);
+  const badge = x + ctx.measureText(t('Level')).width + 34;
+  ctx.strokeStyle = '#c9434f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(badge, y - 10, 19, 0, 7);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  label(ctx, '10', badge, y - 3, 19, '#ffffff');
+  ctx.fillStyle = 'rgba(103,193,245,.18)';
+  ctx.fillRect(x, y + 32, 150, 34);
+  label(ctx, t('Edit Profile'), x + 75, y + 55, 16, '#a9dcfa');
+  ctx.textAlign = 'left';
+}
+
+function showcaseBox(ctx, x, y, w, h, title) {
+  ctx.fillStyle = 'rgba(0,0,0,.32)';
+  ctx.fillRect(x, y, w, h);
+  const head = ctx.createLinearGradient(x, 0, x + w, 0);
+  head.addColorStop(0, 'rgba(102,192,244,.26)');
+  head.addColorStop(1, 'rgba(102,192,244,.05)');
+  ctx.fillStyle = head;
+  ctx.fillRect(x, y, w, 34);
+  label(ctx, t(title), x + 12, y + 23, 18, '#ffffff');
+}
+
+// When the cut changes, the pieces slide into place from above and below.
+let slideStart = -1e9;
+const slid = () => ease((performance.now() - slideStart) / 560);
+function slidePieces() {
+  if (calm.matches) return;
+  slideStart = performance.now();
+  const step = () => {
+    if (state.page === 'editor' && state.mode === 'showcase') drawStage();
+    if (slid() < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function drawStage() {
   const left = frameStage(), ctx = $('stage').getContext('2d');
   // Effects only touch the pieces: a real Steam background stays as it is.
@@ -591,11 +640,7 @@ function drawStage() {
   if (state.view === 'art') return left;
 
   const all = pieces(), first = all[0], onBg = $('hasBg').checked;
-  const write = (text, x, y, size, color, weight = 400) => {
-    ctx.font = `${weight} ${size}px ${UI_FONT}`;
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
-  };
+  const write = (...what) => label(ctx, ...what);
   if (!onBg) {
     ctx.fillStyle = '#1b2838';
     ctx.fillRect(0, 0, W, H);
@@ -617,35 +662,21 @@ function drawStage() {
   ctx.fillStyle = 'rgba(255,255,255,.14)';
   [[692, 86, 330], [692, 108, 250]].forEach(([x, y, w]) => ctx.fillRect(x, y, w, 9));
 
-  // Level 10 is where showcases unlock.
-  write(t('Level'), 1160, 56, 28, '#ffffff', 300);
-  const badge = 1160 + ctx.measureText(t('Level')).width + 34;
-  ctx.strokeStyle = '#c9434f';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(badge, 46, 19, 0, 7);
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  write('10', badge, 53, 19, '#ffffff');
-  ctx.fillStyle = 'rgba(103,193,245,.18)';
-  ctx.fillRect(1160, 88, 150, 34);
-  write(t('Edit Profile'), 1235, 111, 16, '#a9dcfa');
-  ctx.textAlign = 'left';
+  levelAndEdit(ctx, 1160, 56);
 
   write(t('Currently Online'), 1160, 244, 24, '#57cbde', 300);
   ['Badges', 'Games', 'Inventory', 'Screenshots', 'Artwork', 'Groups', 'Friends'].forEach((label, i) => {
     write(t(label), 1160, 300 + i * 46, 18, '#dfe8ef');
   });
 
-  ctx.fillStyle = 'rgba(0,0,0,.32)';
-  ctx.fillRect(first.x - 8, first.y - 42, 652, first.h + 54);
-  const head = ctx.createLinearGradient(first.x - 8, 0, first.x + 644, 0);
-  head.addColorStop(0, 'rgba(102,192,244,.26)');
-  head.addColorStop(1, 'rgba(102,192,244,.05)');
-  ctx.fillStyle = head;
-  ctx.fillRect(first.x - 8, first.y - 42, 652, 34);
-  write(t(TITLES[$('layout').value]), first.x + 4, first.y - 19, 18, '#ffffff');
-  all.forEach(p => drawPiece(ctx, p, p.x, p.y, 1, all));
+  showcaseBox(ctx, first.x - 8, first.y - 42, 652, first.h + 54, TITLES[$('layout').value]);
+  const away = (1 - slid()) * first.h * 0.6;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(first.x - 8, first.y - 8, 652, first.h + 20);
+  ctx.clip();
+  all.forEach((p, i) => drawPiece(ctx, p, p.x, p.y + (i % 2 ? away : -away), 1, all));
+  ctx.restore();
   return left;
 }
 
@@ -672,8 +703,9 @@ function setControls(values) {
 function renderIdeas() {
   const keys = Object.keys(IDEAS[0][1]);
   const before = Object.fromEntries(keys.map(k => [k, $(k).type === 'checkbox' ? $(k).checked : $(k).value]));
-  const { panX, panY, view } = state;
+  const { panX, panY, view } = state, sliding = slideStart;
   state.view = 'profile';
+  slideStart = -1e9;
   IDEAS.forEach(([, set], i) => {
     setControls(set);
     if (state.image) renderArt();
@@ -686,6 +718,7 @@ function renderIdeas() {
   });
   setControls(before);
   state.view = view;
+  slideStart = sliding;
   if (state.image) renderArt();
   renderFinal();
   drawStage();
@@ -693,8 +726,9 @@ function renderIdeas() {
 
 let ideasTimer;
 function refreshIdeas() {
+  if (!state.started) return;
   clearTimeout(ideasTimer);
-  ideasTimer = setTimeout(renderIdeas, 200);
+  ideasTimer = setTimeout(renderIdeas, slid() < 1 ? 700 : 200);
 }
 
 // The most vivid color in the image, used for the border.
@@ -726,8 +760,16 @@ function update(from = 'stage') {
     if (l > 1) renderFinal();
     if (state.mode === 'avatar') renderAvatar();
     else drawStage();
+    paintMood();
     syncUi();
   });
+}
+
+// The editor takes its light from the picture being edited.
+function paintMood() {
+  const ctx = $('mood').getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(state.mode === 'avatar' ? avatarCrop().src : final, 0, 0, 48, 30);
 }
 
 const UNITS = { zoom: '×', avZoom: '×', avBright: '%', avSat: '%', textY: '%', bright: '%', sat: '%', vig: '%', grain: '%' };
@@ -840,17 +882,18 @@ function pieceCanvas(p, all) {
 }
 
 let sayTimer;
-function say(message) {
+function say(message, link, href) {
   clearTimeout(sayTimer);
   $('status').textContent = message;
-  if (message) sayTimer = setTimeout(() => { $('status').textContent = ''; }, 7000);
+  if (link) $('status').append(Object.assign(document.createElement('a'), { href, textContent: link, onclick: () => say('') }));
+  if (message) sayTimer = setTimeout(() => { $('status').textContent = ''; }, link ? 14000 : 7000);
 }
 
-async function report(job, done) {
+async function report(job, done, link, href) {
   $('more').open = false;
   try {
     await job();
-    say(t(done));
+    say(t(done), link && t(link), href);
   } catch (e) {
     say(t('Download failed. {0}', e.message));
   }
@@ -865,10 +908,10 @@ $('savePieces').onclick = () => {
       bytes: new Uint8Array(await (await toBlob(pieceCanvas(p, all))).arrayBuffer())
     })));
     saveBlob(zip(files), 'showcase-pieces.zip');
-  }, 'Download started.');
+  }, 'Download started.', 'See how to put it on Steam', '#guide-upload');
 };
 $('saveArt').onclick = () => report(() => save(final, 'full-image'), 'Download started.');
-$('saveAvatar').onclick = $('saveAvatarMain').onclick = () => report(() => save(avatarCanvas(), 'profile-picture'), 'Download started.');
+$('saveAvatar').onclick = $('saveAvatarMain').onclick = () => report(() => save(avatarCanvas(), 'profile-picture'), 'Download started.', 'See how to put it on Steam', '#guide-picture');
 
 /* ---------- Controls ---------- */
 
@@ -883,6 +926,7 @@ function pickScene(key) {
   if (!av.image) centerAvatar();
   $('file').value = '';
   $('hasBg').checked = false;
+  if (!state.started || state.style !== key) slidePieces();
   state.started = true;
   state.style = key;
   // A scene opens in the colors of its picture, unless the user chose their own.
@@ -897,55 +941,175 @@ for (const [key, [label]] of Object.entries(STYLES)) {
     b.append(makeCanvas(320, 200), caption(label));
     b.onclick = () => { pickScene(key); go('showcase'); };
     if (place === 'styles') b.dataset.style = key;
-    else b.onpointerenter = b.onfocus = () => showCut(key);
+    else b.onpointerenter = b.onfocus = () => showScene(key);
     $(place).append(b);
   }
 }
 
-// First screen: the scene under the pointer, cut into five pieces.
-let cutScene = 'synthwave', cutTimers = [];
-function paintCut(i) {
-  const scene = scenes[cutScene], box = $('cut'), c = box.children[i];
-  if (!scene || !box.clientWidth) return;
-  const bw = box.clientWidth, bh = box.clientHeight, dpr = Math.min(2, devicePixelRatio);
-  const k = Math.max(bw / scene.width, bh / scene.height);
-  const sx = (scene.width - bw / k) * 0.3, sy = (scene.height - bh / k) * 0.6;
-  c.width = Math.round(c.clientWidth * dpr);
-  c.height = Math.round(c.clientHeight * dpr);
-  const ctx = c.getContext('2d');
+// First screen: a Steam profile in front of a scene. Its pieces are windows onto
+// the same picture, so they stay lined up with it wherever the profile moves.
+const MOCK = {
+  w: 660, h: 520, top: 184, tall: 312,
+  artwork: [[23, 506], [537, 100]],
+  featured: [[15, 630]],
+  workshop: [0, 1, 2, 3, 4].map(i => [17 + i * 126, 122])
+};
+const SCENE_LAYOUT = { mountains: 'artwork', nebula: 'featured', synthwave: 'workshop', aurora: 'artwork', waves: 'featured', city: 'workshop' };
+const LONG_AGO = -1e9;
+const hero = { key: 'synthwave', before: null, changed: LONG_AGO, born: LONG_AGO, x: 0, y: 0, toX: 0, toY: 0, queued: false };
+
+function requestHero() {
+  if (hero.queued) return;
+  hero.queued = true;
+  requestAnimationFrame(drawHero);
+}
+
+function drawHero() {
+  hero.queued = false;
+  const canvas = $('hero'), scene = scenes[hero.key], w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!scene || !w) return;
+  const dpr = Math.min(2, devicePixelRatio), cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) Object.assign(canvas, { width: cw, height: ch });
+  const ctx = canvas.getContext('2d'), now = performance.now(), since = now - hero.changed;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(scene, sx + c.offsetLeft / k, sy, c.clientWidth / k, bh / k, 0, 0, c.width, c.height);
+  hero.x += (hero.toX - hero.x) * 0.1;
+  hero.y += (hero.toY - hero.y) * 0.1;
+
+  // Where the profile rests, then where it is now.
+  const cell = $('mock').getBoundingClientRect(), box = canvas.getBoundingClientRect();
+  const k = Math.min(cell.width / MOCK.w, cell.height / MOCK.h, 1.2);
+  const restX = cell.left - box.left + (cell.width - MOCK.w * k) / 2;
+  const restY = cell.top - box.top + (cell.height - MOCK.h * k) / 2;
+  const px = restX + hero.x - (1 - ease((now - hero.born) / 1400)) * 160, py = restY + hero.y;
+
+  // Every scene covers the screen with its focal point behind the pieces.
+  const place = s => {
+    const z = Math.max(w / s.width, h / s.height) * 1.06, sw = s.width * z, sh = s.height * z;
+    const x = clamp(restX + MOCK.w * k / 2 - s.focus[0] * sw, w - sw, 0);
+    const y = clamp(restY + (MOCK.top + MOCK.tall / 2) * k - s.focus[1] * sh, h - sh, 0);
+    return [x, y, sw, sh];
+  };
+  const old = since < 1000 && scenes[hero.before];
+  ctx.globalAlpha = 1;
+  if (old) ctx.drawImage(old, ...place(old));
+  ctx.globalAlpha = old ? ease(since / 700) : 1;
+  ctx.drawImage(scene, ...place(scene));
+  ctx.globalAlpha = 1;
+
+  // Dim the scene so the pieces stand out and the words stay readable.
+  ctx.fillStyle = 'rgba(10,16,24,.4)';
+  ctx.fillRect(0, 0, w, h);
+  const shade = (x0, y0, x1, y1, stops) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(([at, c]) => g.addColorStop(at, c));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  };
+  if (w > 980) shade(w * 0.45, 0, w, 0, [[0, 'rgba(16,24,34,0)'], [0.45, 'rgba(16,24,34,.72)'], [1, 'rgba(16,24,34,.86)']]);
+  shade(0, h * 0.6, 0, h, [[0, 'rgba(27,40,56,0)'], [1, '#1b2838']]);
+
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(k, k);
+  ctx.shadowColor = 'rgba(0,0,0,.6)';
+  ctx.shadowBlur = 50 * dpr;
+  ctx.fillStyle = 'rgba(14,22,32,.8)';
+  ctx.fillRect(0, 0, MOCK.w, MOCK.h);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#53a4c4';
+  ctx.fillRect(21, 21, 104, 104);
+  const side = scene.width * 420 / W;
+  ctx.drawImage(scene, scene.focus[0] * scene.width - side / 2, scene.focus[1] * scene.height - side / 2, side, side, 24, 24, 98, 98);
+  label(ctx, t('Your nickname'), 146, 52, 28, '#ffffff');
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.fillRect(146, 80, 230, 9);
+  ctx.fillRect(146, 102, 170, 9);
+  levelAndEdit(ctx, 498, 52);
+  showcaseBox(ctx, 7, 142, 646, 366, TITLES[SCENE_LAYOUT[hero.key]]);
+
+  const pieces = (s, open) => MOCK[SCENE_LAYOUT[s === scene ? hero.key : hero.before]].forEach(([x, wide], i) => {
+    const tall = MOCK.tall * open(i);
+    if (!tall) return;
+    const [sx, sy, sw, sh] = place(s);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, i % 2 ? MOCK.top + MOCK.tall - tall : MOCK.top, wide, tall);
+    ctx.clip();
+    ctx.drawImage(s, (sx - px) / k, (sy - py) / k, sw / k, sh / k);
+    ctx.restore();
+  });
+  if (old) {
+    ctx.globalAlpha = 1 - ease(since / 400);
+    pieces(old, () => 1);
+    ctx.globalAlpha = 1;
+  }
+  pieces(scene, i => ease((since - i * 80) / 640));
+  ctx.restore();
+
+  if (since < 1000 || now - hero.born < 1400 || Math.hypot(hero.toX - hero.x, hero.toY - hero.y) > 0.1) requestHero();
 }
-function showCut(key) {
-  if (key === cutScene || !scenes[key]) return;
-  cutScene = key;
-  cutTimers.forEach(clearTimeout);
-  const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 45;
-  cutTimers = [0, 1, 2, 3, 4].map(i => setTimeout(paintCut, i * step, i));
+
+function showScene(key) {
+  if (!scenes[key]) return;
+  Object.keys(STYLES).forEach((k, i) => $('scenes').children[i].classList.toggle('on', k === key));
+  if (key === hero.key) return;
+  hero.before = hero.key;
+  hero.key = key;
+  hero.changed = calm.matches ? LONG_AGO : performance.now();
+  requestHero();
 }
-new ResizeObserver(() => [0, 1, 2, 3, 4].forEach(paintCut)).observe($('cut'));
+
+function nextScene() {
+  const keys = Object.keys(STYLES), at = keys.indexOf(hero.key);
+  const next = [...keys.slice(at + 1), ...keys.slice(0, at)].find(k => scenes[k]);
+  if (next) showScene(next);
+  else setTimeout(nextScene, 1000);
+}
+$('scenes').addEventListener('animationend', nextScene);
+$('pause').onclick = () => {
+  const paused = $('scenes').classList.toggle('paused');
+  $('pause').setAttribute('aria-pressed', paused);
+};
+$('empty').addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || calm.matches) return;
+  hero.toX = (e.clientX / innerWidth - 0.5) * 60;
+  hero.toY = (e.clientY / innerHeight - 0.5) * 32;
+  requestHero();
+});
+$('empty').addEventListener('pointerleave', () => { hero.toX = hero.toY = 0; requestHero(); });
+new ResizeObserver(requestHero).observe($('hero'));
 
 // Draws one scene at a time so the page stays responsive.
-(async () => {
+async function drawScenes() {
   const keys = Object.keys(STYLES), full = makeCanvas(W, H), ctx = full.getContext('2d');
-  for (const key of [cutScene, ...keys.filter(k => k !== cutScene)]) {
+  const first = hero.key;
+  for (const key of [first, ...keys.filter(k => k !== first)]) {
     await new Promise(done => setTimeout(done, 20));
     const rand = rng(7);
     ctx.clearRect(0, 0, W, H);
-    STYLES[key][1](ctx, PALETTES[SCENE_PALETTE[key]][1].map(hex), rand, makeNoise(rand));
-    const scene = scenes[key] = makeCanvas(1440, 900);
-    scene.getContext('2d').drawImage(full, 0, 0, 1440, 900);
+    const [fx, fy] = STYLES[key][1](ctx, PALETTES[SCENE_PALETTE[key]][1].map(hex), rand, makeNoise(rand));
+    const scene = scenes[key] = Object.assign(makeCanvas(1600, 1000), { focus: [fx / W, fy / H] });
+    scene.getContext('2d').drawImage(full, 0, 0, 1600, 1000);
     for (const place of ['scenes', 'styles']) {
       const thumb = $(place).children[keys.indexOf(key)].firstChild.getContext('2d');
       thumb.imageSmoothingQuality = 'high';
       thumb.drawImage(scene, 0, 0, 320, 200);
     }
-    if (key === cutScene) {
-      [0, 1, 2, 3, 4].forEach(paintCut);
-      $('cut').classList.add('ready');
-    }
+    if (key !== first) continue;
+    if (!calm.matches) hero.born = hero.changed = performance.now();
+    showScene(key);
+    requestHero();
+    // The guide is illustrated with the same scene.
+    scene.toBlob(blob => {
+      if (blob) document.documentElement.style.setProperty('--scene', `url(${URL.createObjectURL(blob)})`);
+    }, 'image/jpeg', 0.85);
   }
-})();
+}
+drawScenes();
+// The browser can drop every drawing, for example when a laptop wakes up.
+$('hero').addEventListener('contextrestored', () => { drawScenes(); update('art'); refreshIdeas(); });
 
 PALETTES.forEach(([name, cols], i) => {
   const b = Object.assign(document.createElement('button'), { type: 'button' });
@@ -963,7 +1127,7 @@ state.colors.forEach((_, i) => {
 IDEAS.forEach(([name, set], i) => {
   const b = Object.assign(document.createElement('button'), { type: 'button' });
   b.append(makeCanvas(224, 288), caption(name));
-  b.onclick = () => { setControls(set); state.idea = i; update('art'); };
+  b.onclick = () => { setControls(set); state.idea = i; update('art'); slidePieces(); };
   $('ideas').append(b);
 });
 
@@ -983,6 +1147,7 @@ document.querySelectorAll('[data-layout]').forEach(b => {
     $('gap').value = b.dataset.layout === 'workshop' ? 4 : 8;
     state.idea = null;
     update('art');
+    slidePieces();
   };
 });
 
@@ -1069,6 +1234,7 @@ async function loadImage(file) {
     $('hasBg').checked = state.image.width === 1920 && state.image.height === 1200;
     say('');
     update('art');
+    slidePieces();
     refreshIdeas();
     go('showcase');
   } catch {
@@ -1223,6 +1389,7 @@ document.querySelectorAll('[data-lang]').forEach(b => {
     translate();
     syncUi();
     update();
+    requestHero();
     if (state.started) refreshIdeas();
   };
 });

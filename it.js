@@ -29,6 +29,7 @@ const IT = {
   'Read the step-by-step guide': 'Leggi la guida passo per passo',
   'No image? Start from a scene': 'Non hai un\'immagine? Parti da una scena',
   'Your images never leave your computer. Independent project, not affiliated with Valve.': 'Le tue immagini non lasciano mai il tuo computer. Progetto indipendente, non affiliato a Valve.',
+  'Pause the scenes': 'Metti in pausa le scene',
   'Mountains': 'Montagne',
   'Nebula': 'Nebulosa',
   'Synthwave': 'Synthwave',
@@ -147,6 +148,7 @@ const IT = {
 
   // Messages
   'Download started.': 'Download avviato.',
+  'See how to put it on Steam': 'Scopri come metterlo su Steam',
   'Download failed. {0}': 'Download non riuscito. {0}',
   'The PNG could not be created.': 'Non è stato possibile creare il PNG.',
   'This file could not be opened. Try a JPG, PNG or WebP image.': 'Non è stato possibile aprire il file. Prova con un\'immagine JPG, PNG o WebP.'
